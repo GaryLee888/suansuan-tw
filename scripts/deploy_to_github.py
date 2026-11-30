@@ -166,6 +166,7 @@ def wait_for_workflow_completion(owner: str, repo: str, token: str) -> tuple[boo
 
 
 def main() -> None:
+    quick_sync = "--quick-sync" in sys.argv
     print("=" * 66)
     print("🚀 《算算日子 SuanSuan》一鍵部署與即時上線監控小幫手")
     print("=" * 66)
@@ -194,7 +195,7 @@ def main() -> None:
 
     save_token_locally(token)
     owner = user_info["login"]
-    repo = input("👉 網站儲存庫名稱（直接按 Enter 採用預設 suansuan-tw）：").strip() or "suansuan-tw"
+    repo = "suansuan-tw" if quick_sync else (input("👉 網站儲存庫名稱（直接按 Enter 採用預設 suansuan-tw）：").strip() or "suansuan-tw")
 
     st_repo, repo_data = gh_api("GET", f"/repos/{owner}/{repo}", token)
     default_branch = "main"
@@ -260,6 +261,10 @@ def main() -> None:
             token,
             {"ref": default_branch},
         )
+
+    if quick_sync:
+        print(f"✅ 已成功同步 {updated_count} 個檔案至 GitHub 並觸發自動編譯！")
+        return
 
     ok, detail = wait_for_workflow_completion(owner, repo, token)
     owner_lower = owner.lower()
