@@ -1,53 +1,53 @@
 {
-  "last_fetched": "2026-11-30T08:00:00+08:00",
+  "last_fetched": "2026-11-30T18:05:00+08:00",
   "items": [
+    {
+      "id": "cash-handout-20k-vs-10k-progress",
+      "date": "2026-11-30",
+      "category": "全民時事焦點",
+      "title": "普發 2 萬還是 1 萬？最新進度懶人包：立院三讀後卡在哪、誰能領、防詐必看！",
+      "summary": "阿算幫大家把兩套方案進度一次釐清：① 立院 11/20 三讀通過的「普發 2 萬特別條例」已於 11/26 送交政院，政院有 10 天審議期（至 12 月上旬）決定是否覆議，目前尚未定案；② 政院版「1 萬元」納入 116 年總預算審議中，若 1 月初通過最快拚 1/26 農曆年前入帳（兩案不會累加變 3 萬！）。⚠️ 重要提醒：目前官方「完全還沒開放任何登記網站」，收到簡訊連結一律是詐騙！趁等消息期間，建議先把台新 Richart（現領 $300）跟永豐大戶（最高領 $200）開好，自己的紅包自己先領！",
+      "related_tool_url": "/guides/digital-banks/",
+      "related_tool_name": "現領 $300+$200 數位帳戶專屬通道",
+      "manychat_keyword": "補助",
+      "source_name": "立法院／行政院公開進度整理",
+      "source_url": "https://www.ey.gov.tw/"
+    },
+    {
+      "id": "costco-black-friday-pxmart-711-deals",
+      "date": "2026-11-30",
+      "category": "生活省錢情報",
+      "title": "本週省錢必收！好市多黑五倒數至 12/6、7-11 美式買12送12、全聯 300 款買一送一",
+      "summary": "小家庭本週採買省錢重點：① 好市多黑五延長 14 天至 12/6 截止（每天 16:00 公布隔日特價，電視省 2.3 萬、幫寶適省 $320、濾水壺組省 $1,050）；② 7-ELEVEN APP 12/1~12/3 精品咖啡買 7 送 7、12/3 起特大美式買 12 送 12（一杯僅 30 元）；③ 萊爾富至 12/8 特濃咖啡買 1 送 1；④ 全聯火鍋季與週年慶逾 300 款日用品買一送一！",
+      "related_tool_url": "/guides/cashback-cards/",
+      "related_tool_name": "日常採買省錢帳戶＆回饋懶人包",
+      "manychat_keyword": "補助",
+      "source_name": "各大通路官方活動整理",
+      "source_url": "https://www.pxmart.com.tw/"
+    },
+    {
+      "id": "mofa-lottery-5000-appliance-rebate",
+      "date": "2026-11-29",
+      "category": "官方抽獎＆退稅",
+      "title": "年底前別漏領！外交部出國登錄月月抽 5,000 即享券＋一級冷氣冰箱汰舊換新最高省 5,000",
+      "summary": "兩個超容易被忽略的官方好康：① 只要在 2026/12/31 前出國旅遊，出發前用「外交部領事事務局 LINE 官方帳號」完成出國登錄，就能免費抽最高 5,000 元福利即享券；② 家裡換一級能效冷氣或冰箱，經濟部汰舊換新補助 3,000 元＋財政部貨物稅退稅最高 2,000 元，合計現省 5,000 元！",
+      "related_tool_url": "/tools/rent-subsidy/",
+      "related_tool_name": "家庭補助試算總覽",
+      "manychat_keyword": "補助",
+      "source_name": "外交部領務局／經濟部能源署",
+      "source_url": "https://www.boca.gov.tw/"
+    },
     {
       "id": "min-wage-2027-update",
       "date": "2026-11-28",
       "category": "薪資勞健保",
       "title": "2027 元旦起最低工資調升至 30,900 元！時薪 205 元，勞健保第一級同步調整",
-      "summary": "阿算幫大家算好了：自 2027 年 1 月 1 日起每月最低工資由 29,500 元調高至 30,900 元。若您或家人投保在第一級距，雇主提撥的 6% 勞退金每月也會同步增加，趕快用站內薪資計算機切換 2026/2027 模式比對實領差異！",
+      "summary": "自 2027 年 1 月 1 日起每月最低工資由 29,500 元調高至 30,900 元。若您或家人投保在第一級距，雇主提撥的 6% 勞退金每月也會同步增加，可用站內薪資計算機切換 2026/2027 模式比對實領差異！",
       "related_tool_url": "/tools/salary-calculator/",
       "related_tool_name": "2026-2027 薪資實領精算機",
       "manychat_keyword": "薪水",
       "source_name": "勞動部公告整理",
       "source_url": "https://www.mol.gov.tw/"
-    },
-    {
-      "id": "rent-subsidy-wedding-bonus-2026",
-      "date": "2026-11-25",
-      "category": "租屋補助",
-      "title": "2026 中央擴大租金補貼持續受理！新婚加碼 1.5 倍、育有幼兒再疊加，所得門檻放寬至 3.5 倍",
-      "summary": "很多小家庭以為雙薪就領不到租屋補助，其實 2026 年每人每月平均所得門檻放寬至最低生活費 3.5 倍（例如台北市平均每人月收低於 71,327 元即可申請），且免房東同意！注意租賃房屋須為合法住宅（頂加違建不適用）。",
-      "related_tool_url": "/tools/rent-subsidy/",
-      "related_tool_name": "22 縣市租金補貼試算機",
-      "manychat_keyword": "補助",
-      "source_name": "內政部國土管理署整理",
-      "source_url": "https://pip.moi.gov.tw/"
-    },
-    {
-      "id": "parental-leave-daily-2026",
-      "date": "2026-11-20",
-      "category": "育兒津貼",
-      "title": "爸媽福音！2026 育嬰留職停薪可「以日為單位」彈性申請，雙親合計最高 60 天照領 8 成薪",
-      "summary": "以前育嬰留停最少要請半年或整月，小孩腸病毒停課超頭痛！2026 新制開放父母在兩年額度內每人最多 30 天可以「單日」請育嬰留停，請假期間一樣能領勞保投保薪資 80% 津貼！",
-      "related_tool_url": "/tools/childcare-calculator/",
-      "related_tool_name": "育兒津貼與以日育嬰留停試算機",
-      "manychat_keyword": "育兒",
-      "source_name": "勞動部＆衛福部新制整理",
-      "source_url": "https://www.bli.gov.tw/"
-    },
-    {
-      "id": "year-end-pension-tax-tip",
-      "date": "2026-11-15",
-      "category": "節稅理財",
-      "title": "年底前必檢查！勞退自提 6% 不只強迫儲蓄，明年五月報稅直接從所得總額全額扣除",
-      "summary": "如果你的綜所稅率在 12% 以上，辦理勞退自提 6% 等於當年直接現賺 12% 節稅回饋，還能參與勞動基金分紅。不確定自提後每月少領多少現金？點下方計算機拉動滑桿馬上看出來。",
-      "related_tool_url": "/tools/salary-calculator/",
-      "related_tool_name": "勞退自提節稅試算機",
-      "manychat_keyword": "薪水",
-      "source_name": "阿算精算筆記",
-      "source_url": "https://www.bli.gov.tw/"
     }
   ]
 }
