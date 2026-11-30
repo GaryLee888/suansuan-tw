@@ -152,10 +152,10 @@ class SiteRenderer:
         <strong style="color:var(--primary-dark);">{esc(site_name)}｜{esc(persona['name'])}（{esc(persona['role'])}）</strong><br>
         <span>全站連結：<a href="{self.url('/directory/')}">135+ 精算索引總覽</a> ・ <a href="{self.url('/ig-studio/')}">IG 圖卡工作台</a> ・ <a href="{self.url('/sitemap.xml')}">Sitemap</a> ・ <a href="{self.url('/rss.xml')}">RSS 訂閱</a></span>
       </div>
-      <div style="display:flex;gap:14px;font-weight:700;">
+      <div style="display:flex;gap:14px;font-weight:700;flex-wrap:wrap;">
+        <a href="{esc(social.get('facebook_page_url', '#'))}" target="_blank" rel="noopener">📘 FB 粉絲專頁</a>
         <a href="{esc(social['instagram_url'])}" target="_blank" rel="noopener">📸 IG {esc(social['instagram_handle'])}</a>
-        <a href="{esc(social['threads_url'])}" target="_blank" rel="noopener">💬 Threads</a>
-        <a href="{esc(social['telegram_url'])}" target="_blank" rel="noopener">✈️ Telegram 情報頻道</a>
+        <a href="{esc(social['threads_url'])}" target="_blank" rel="noopener">💬 Threads {esc(social['threads_handle'])}</a>
       </div>
     </div>
   </div>
