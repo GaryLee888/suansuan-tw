@@ -3,16 +3,23 @@
 from __future__ import annotations
 
 import base64
+import hashlib
 import json
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 from typing import Any
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 SKIP_DIRS = {"dist", "__pycache__", ".git", ".venv", "venv"}
-SKIP_EXTS = {".pyc", ".pyo", ".pyd"}
+SKIP_EXTS = {".pyc", ".pyo", ".pyd", ".bat"}
+
+
+def git_blob_sha1(raw_bytes: bytes) -> str:
+    header = f"blob {len(raw_bytes)}\0".encode("ascii")
+    return hashlib.sha1(header + raw_bytes).hexdigest()
 
 
 def gh_api(
@@ -21,7 +28,8 @@ def gh_api(
     token: str,
     body: dict[str, Any] | None = None,
 ) -> tuple[int, dict[str, Any]]:
-    url = f"https://api.github.com{endpoint}"
+    safe_endpoint = urllib.parse.quote(endpoint, safe="/:?&=")
+    url = f"https://api.github.com{safe_endpoint}"
     data = json.dumps(body).encode("utf-8") if body is not None else None
     req = urllib.request.Request(
         url,
@@ -63,15 +71,14 @@ def collect_project_files(root: Path) -> list[Path]:
             workflow_files.append(p)
         else:
             normal_files.append(p)
-    # 最後才上傳 .github/workflows，確保觸發雲端編譯時所有程式與資料檔皆已到位
     return normal_files + workflow_files
 
 
 def main() -> None:
     print("=" * 64)
-    print("🚀 《算算日子 SuanSuan》免裝 Git 一鍵部署上線小幫手")
+    print("🚀 《算算日子 SuanSuan》免裝 Git 一鍵部署上線小幫手 (已修復中文編碼)")
     print("=" * 64)
-    print("\n請貼上您的 GitHub Personal Access Token（需勾選 repo 與 workflow 權限）：")
+    print("\n請貼上剛才那組 GitHub Token：")
     token = input("👉 Token: ").strip()
     if not token:
         print("❌ 未輸入 Token，已取消。")
@@ -85,10 +92,11 @@ def main() -> None:
     owner = user_info["login"]
     print(f"\n✅ 驗證成功！歡迎 GitHub 帳號：{owner}")
 
-    repo = input("👉 請輸入想建立的網站儲存庫名稱（直接按 Enter 採用預設 suansuan-tw）：").strip() or "suansuan-tw"
+    repo = input("👉 請輸入網站儲存庫名稱（直接按 Enter 採用預設 suansuan-tw）：").strip() or "suansuan-tw"
 
     # 1. 檢查或自動建立公開儲存庫
-    st_repo, _ = gh_api("GET", f"/repos/{owner}/{repo}", token)
+    st_repo, repo_data = gh_api("GET", f"/repos/{owner}/{repo}", token)
+    default_branch = "main"
     if st_repo == 404:
         print(f"📦 正在為您自動建立公開儲存庫 {owner}/{repo} ...")
         st_create, create_info = gh_api(
@@ -105,17 +113,31 @@ def main() -> None:
         if st_create not in (200, 201):
             print(f"❌ 建立儲存庫失敗（HTTP {st_create}）：{create_info.get('message', '')}")
             sys.exit(1)
+        default_branch = create_info.get("default_branch", "main")
     else:
-        print(f"📦 偵測到現有儲存庫 {owner}/{repo}，將直接同步最新檔案...")
+        default_branch = repo_data.get("default_branch", "main")
+        print(f"📦 偵測到現有儲存庫 {owner}/{repo}，將快速補齊剩餘檔案...")
 
-    # 2. 逐一同步專案檔案
+    # 2. 先開通免費 GitHub Pages (GitHub Actions 模式)，確保後續排程可直接發布網站
+    print("🌐 正在確認開通免費 GitHub Pages 網站主機...")
+    st_pages, _ = gh_api("POST", f"/repos/{owner}/{repo}/pages", token, {"build_type": "workflow"})
+    if st_pages in (409, 422):
+        gh_api("PUT", f"/repos/{owner}/{repo}/pages", token, {"build_type": "workflow"})
+
+    # 3. 逐一同步專案檔案（已上傳過的檔案會秒速跳過！）
     files = collect_project_files(ROOT_DIR)
-    print(f"☁️ 正在上傳 {len(files)} 個核心程式與設定檔至雲端...")
+    print(f"☁️ 正在檢查並同步 {len(files)} 個雲端檔案...")
     for idx, fpath in enumerate(files, start=1):
         rel_posix = fpath.relative_to(ROOT_DIR).as_posix()
-        b64_content = base64.b64encode(fpath.read_bytes()).decode("ascii")
+        raw_bytes = fpath.read_bytes()
+        local_sha = git_blob_sha1(raw_bytes)
 
         st_get, existing = gh_api("GET", f"/repos/{owner}/{repo}/contents/{rel_posix}", token)
+        if st_get == 200 and existing.get("sha") == local_sha:
+            print(f"   [{idx}/{len(files)}] ⚡ 已在雲端無須重傳：{rel_posix}")
+            continue
+
+        b64_content = base64.b64encode(raw_bytes).decode("ascii")
         put_body: dict[str, Any] = {
             "message": f"chore: sync {rel_posix}",
             "content": b64_content,
@@ -129,13 +151,15 @@ def main() -> None:
             if ".github/workflows" in rel_posix:
                 print("💡 提示：請確認產生 Token 時有勾選『workflow』權限！")
             sys.exit(1)
-        print(f"   [{idx}/{len(files)}] ✔ {rel_posix}")
+        print(f"   [{idx}/{len(files)}] ✔ 上傳成功：{rel_posix}")
 
-    # 3. 自動開通免費 GitHub Pages (GitHub Actions 模式)
-    print("\n🌐 正在為您自動開通免費 GitHub Pages 網站主機...")
-    st_pages, _ = gh_api("POST", f"/repos/{owner}/{repo}/pages", token, {"build_type": "workflow"})
-    if st_pages == 409:
-        gh_api("PUT", f"/repos/{owner}/{repo}/pages", token, {"build_type": "workflow"})
+    # 4. 主動觸發一次雲端編譯與上線工作流
+    gh_api(
+        "POST",
+        f"/repos/{owner}/{repo}/actions/workflows/daily_autopilot.yml/dispatches",
+        token,
+        {"ref": default_branch},
+    )
 
     owner_lower = owner.lower()
     live_root = (
@@ -145,13 +169,13 @@ def main() -> None:
     )
 
     print("\n" + "=" * 64)
-    print("🎉 恭喜！全站程式碼與每日自動排程已成功部署上雲端！")
+    print("🎉 大功告成！全站程式碼與每日自動排程已成功部署上雲端！")
     print("=" * 64)
-    print(f"⏳ 請等待約 60～90 秒讓 GitHub 雲端完成第一次編譯，之後即可開啟：")
+    print("⏳ 請等待約 60～90 秒讓 GitHub 雲端完成第一次網站編譯，之後即可點擊開啟：")
     print(f"   🏠 您的公開網站首頁：   {live_root}/")
     print(f"   📲 IG 個人檔案傳送門： {live_root}/links/")
-    print(f"   ⚙️ 雲端自動排程狀態頁： https://github.com/{owner}/{repo}/actions")
-    print("\n👉 請把上面那串『公開網站首頁網址』複製貼回對話框告訴阿算助手，我們就繼續下一步串 IG！")
+    print(f"   ⚙️ 雲端自動排程進度頁： https://github.com/{owner}/{repo}/actions")
+    print("\n👉 請把上面那串『公開網站首頁網址』複製貼回對話框告訴阿算助手，我們就進入第 2 站串 IG！")
 
 
 if __name__ == "__main__":
