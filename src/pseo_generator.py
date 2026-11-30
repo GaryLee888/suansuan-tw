@@ -1,0 +1,340 @@
+"""程式化 SEO (Programmatic SEO) 135+ 長尾關鍵字著陸頁資料生成器。"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from src.calculators import (
+    calculate_mortgage,
+    calculate_rent_subsidy,
+    calculate_salary,
+    load_rules,
+)
+
+
+def fmt_nt(val: int | float) -> str:
+    return f"{int(round(val)):,}"
+
+
+def build_salary_pseo_pages(rules: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+    """生成 67 個不同月薪級距的長尾 SEO 專頁資料（例如：月薪 40,000 實領多少？勞健保扣多少？）。"""
+    rules = rules or load_rules()
+    salaries = sorted(
+        set(
+            [29500, 30000, 30900]
+            + list(range(31000, 81000, 1000))
+            + list(range(85000, 155000, 5000))
+        )
+    )
+    pages: list[dict[str, Any]] = []
+
+    for idx, sal in enumerate(salaries):
+        res_2026 = calculate_salary(sal, year="2026", dependents=0, voluntary_pension_pct=0, rules=rules)
+        res_2027 = calculate_salary(sal, year="2027", dependents=0, voluntary_pension_pct=0, rules=rules)
+        res_6pct_5tax = calculate_salary(
+            sal, year="2026", dependents=0, voluntary_pension_pct=6, marginal_tax_rate_pct=5, rules=rules
+        )
+        res_6pct_12tax = calculate_salary(
+            sal, year="2026", dependents=0, voluntary_pension_pct=6, marginal_tax_rate_pct=12, rules=rules
+        )
+
+        dep_rows = [
+            calculate_salary(sal, year="2026", dependents=d, voluntary_pension_pct=0, rules=rules)
+            for d in (0, 1, 2, 3)
+        ]
+
+        neighbors = []
+        for offset in (-2, -1, 1, 2):
+            n_idx = idx + offset
+            if 0 <= n_idx < len(salaries):
+                n_sal = salaries[n_idx]
+                neighbors.append(
+                    {
+                        "label": f"月薪 {fmt_nt(n_sal)} 元實領試算",
+                        "url": f"/salary/{n_sal}/",
+                    }
+                )
+
+        sal_wan_str = (
+            f"{sal // 10000}萬{(sal % 10000) // 1000 if sal % 10000 else ''}"
+            if sal >= 30000 and sal % 1000 == 0
+            else f"{fmt_nt(sal)}元"
+        )
+
+        faqs = [
+            {
+                "q": f"2026 年月薪 {fmt_nt(sal)} 元，扣掉勞健保後每個月實際領多少錢？",
+                "a": (
+                    f"以單身無眷屬、未自提勞退計算，2026 年月薪 {fmt_nt(sal)} 元對應勞保級距 {fmt_nt(res_2026['labor_bracket'])} 元"
+                    f"（自付 {fmt_nt(res_2026['labor_employee_fee'])} 元）、健保級距 {fmt_nt(res_2026['nhi_bracket'])} 元"
+                    f"（自付 {fmt_nt(res_2026['nhi_employee_fee'])} 元），合計扣除 {fmt_nt(res_2026['total_deduction'])} 元，"
+                    f"每月實領薪資為 NT${fmt_nt(res_2026['net_take_home'])} 元。"
+                ),
+            },
+            {
+                "q": f"月薪 {fmt_nt(sal)} 元如果辦理「勞退自提 6%」，可以省下多少所得稅？",
+                "a": (
+                    f"月薪 {fmt_nt(sal)} 元自提 6% 每月會存入個人退休專戶 {fmt_nt(res_6pct_5tax['voluntary_pension'])} 元"
+                    f"（全年 {fmt_nt(res_6pct_5tax['annual_voluntary_pension'])} 元免計入當年綜所稅所得）。"
+                    f"若適用 5% 稅率每年可省稅 NT${fmt_nt(res_6pct_5tax['annual_tax_saved'])} 元；"
+                    f"若適用 12% 稅率每年直接省稅 NT${fmt_nt(res_6pct_12tax['annual_tax_saved'])} 元！"
+                ),
+            },
+            {
+                "q": f"月薪 {fmt_nt(sal)} 元雇主每個月要幫我提撥多少 6% 勞退金？",
+                "a": (
+                    f"依勞工退休金月提繳分級表對應級距 {fmt_nt(res_2026['pension_bracket'])} 元計算，"
+                    f"雇主每月依法須額外幫您提撥 NT${fmt_nt(res_2026['employer_pension'])} 元至您的勞保局個人退休金專戶（不得從您的薪資內扣除）。"
+                ),
+            },
+        ]
+
+        pages.append(
+            {
+                "cluster": "salary",
+                "slug": str(sal),
+                "url": f"/salary/{sal}/",
+                "title": f"月薪 {fmt_nt(sal)} 元（{sal_wan_str}）實領多少？2026-2027 勞健保自付額＆勞退節稅試算表",
+                "meta_description": (
+                    f"月薪 {fmt_nt(sal)} 元扣完勞健保實領 NT${fmt_nt(res_2026['net_take_home'])} 元！"
+                    f"阿算幫你完整列出 2026/2027 勞保 {fmt_nt(res_2026['labor_employee_fee'])} 元、健保眷屬自付額、雇主 6% 勞退與自提節稅金額。"
+                ),
+                "h1": f"月薪 {fmt_nt(sal)} 元實領多少？勞健保扣除額與勞退節稅完整明細",
+                "offer_category": "salary",
+                "manychat_keyword": "薪水",
+                "preset_salary": sal,
+                "res_2026": res_2026,
+                "res_2027": res_2027,
+                "res_6pct_5tax": res_6pct_5tax,
+                "res_6pct_12tax": res_6pct_12tax,
+                "dep_rows": dep_rows,
+                "neighbors": neighbors,
+                "faqs": faqs,
+                "asuan_tip": (
+                    f"阿算實話說：月薪 {fmt_nt(sal)} 元每月實領 {fmt_nt(res_2026['net_take_home'])} 元，"
+                    f"只要把其中 5,000～10,000 元設定發薪日自動轉進 3% 以上的高利數位帳戶，"
+                    f"一年下來多領的利息剛好直接幫你把約 {max(1, round(3000 / max(res_2026['total_deduction'], 1)))} 個月的勞健保自付額賺回來！"
+                ),
+            }
+        )
+
+    return pages
+
+
+def build_rent_pseo_pages(rules: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+    """生成全台 22 縣市租金補貼資格門檻與新婚育兒加碼對照專頁。"""
+    rules = rules or load_rules()
+    counties = rules["rent_subsidy"]["counties"]
+    pages: list[dict[str, Any]] = []
+
+    scenario_defs = [
+        ("單身未滿 40 歲青年", 1, "single_under_40"),
+        ("一般已婚夫妻（無子女）", 2, "none"),
+        ("新婚家庭（結婚 2 年內）", 2, "newlywed_2yr"),
+        ("育有 1 名未成年幼兒家庭", 3, "children_1"),
+        ("育有 2 名未成年幼兒家庭", 4, "children_2"),
+        ("新婚＋育有 1 名幼兒（雙重加碼）", 3, "newlywed_with_1_child"),
+        ("低收／中低收入戶家庭", 2, "low_income_vulnerable"),
+    ]
+
+    for idx, c in enumerate(counties):
+        slug = c["slug"]
+        cname = c["name"]
+        limit = int(c["income_limit_per_person"])
+
+        scenarios = []
+        for label, members, skey in scenario_defs:
+            calc = calculate_rent_subsidy(
+                county_slug=slug,
+                household_members=members,
+                household_monthly_income=limit * members - 5000,
+                status_key=skey,
+                actual_rent=25000,
+                rules=rules,
+            )
+            scenarios.append({"label": label, "members": members, **calc})
+
+        family_income_ceilings = [
+            {"members": m, "max_total_income": limit * m} for m in (1, 2, 3, 4)
+        ]
+
+        neighbors = []
+        for offset in (-2, -1, 1, 2):
+            n_idx = (idx + offset) % len(counties)
+            nc = counties[n_idx]
+            if nc["slug"] != slug:
+                neighbors.append(
+                    {
+                        "label": f"{nc['name']}租金補貼試算",
+                        "url": f"/rent-subsidy/{nc['slug']}/",
+                    }
+                )
+
+        newlywed_child = scenarios[5]
+        single_res = scenarios[0]
+
+        faqs = [
+            {
+                "q": f"2026 年申請{cname}租金補貼，家庭收入不能超過多少？",
+                "a": (
+                    f"{cname}申請 300 億中央擴大租金補貼的所得標準為「家庭成員每人每月平均所得低於 NT${fmt_nt(limit)} 元」。"
+                    f"換算下來：單身 1 人月收低於 {fmt_nt(limit)} 元、夫妻 2 人合計月收低於 {fmt_nt(limit * 2)} 元、"
+                    f"一家 3 口合計月收低於 {fmt_nt(limit * 3)} 元即可提出申請！"
+                ),
+            },
+            {
+                "q": f"{cname}租屋補助每個月可以領多少錢？新婚或生小孩有加碼嗎？",
+                "a": (
+                    f"在{cname}租屋，單身未滿 40 歲青年每月可領約 NT${fmt_nt(single_res['monthly_subsidy'])} 元（含 1.2 倍加碼）；"
+                    f"結婚 2 年內新婚夫妻享 1.5 倍加碼每月可領 NT${fmt_nt(scenarios[2]['monthly_subsidy'])} 元；"
+                    f"若為新婚且育有 1 名幼兒最高可達 NT${fmt_nt(newlywed_child['monthly_subsidy'])} 元／月（一年省下 {fmt_nt(newlywed_child['annual_subsidy'])} 元）！"
+                ),
+            },
+            {
+                "q": f"在{cname}申請租屋補助需要房東同意或提供房東身分證嗎？",
+                "a": (
+                    "不需要房東同意！只要具備有效租賃契約且租賃房屋為合法住宅（非頂樓加蓋或違章建築），"
+                    "房客可直接線上申請，房東還能自動成為公益出租人享綜合所得稅每屋每月最高 1.5 萬元免稅及房屋稅自用住宅稅率。"
+                ),
+            },
+        ]
+
+        pages.append(
+            {
+                "cluster": "rent",
+                "slug": slug,
+                "url": f"/rent-subsidy/{slug}/",
+                "title": f"2026 {cname}租金補貼金額與資格試算｜單身・新婚 1.5 倍・育兒加碼對照表",
+                "meta_description": (
+                    f"{cname}租屋族必看！每人每月平均所得低於 NT${fmt_nt(limit)} 元即可申請，"
+                    f"單身月領 {fmt_nt(single_res['monthly_subsidy'])} 元、新婚育兒最高月領 {fmt_nt(newlywed_child['monthly_subsidy'])} 元，30 秒線上試算。"
+                ),
+                "h1": f"2026 {cname}租金補貼資格門檻＆新婚育兒加碼金額試算表",
+                "offer_category": "rent",
+                "manychat_keyword": "補助",
+                "county": c,
+                "scenarios": scenarios,
+                "family_income_ceilings": family_income_ceilings,
+                "neighbors": neighbors,
+                "faqs": faqs,
+                "asuan_tip": (
+                    f"阿算提醒{cname}租屋的朋友：雙薪小家庭很容易誤以為收入超標而不敢申請，"
+                    f"但{cname}一家三口合計月收入只要低於 NT${fmt_nt(limit * 3)} 元就符合門檻！記得確認租約地址有合法建號就能線上送件。"
+                ),
+            }
+        )
+
+    return pages
+
+
+def build_mortgage_pseo_pages(rules: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+    """生成 46 個不同房貸總額（300萬～3500萬）之 20/30/40 年期月付金對照專頁。"""
+    rules = rules or load_rules()
+    mp = rules["mortgage_presets"]
+    youth_rate = float(mp["new_youth_rate"])
+    bank_rate = float(mp["general_bank_rate"])
+
+    amounts_wan = sorted(
+        set([300, 400] + list(range(500, 2550, 50)) + [2800, 3000, 3500])
+    )
+    pages: list[dict[str, Any]] = []
+
+    for idx, wan in enumerate(amounts_wan):
+        matrix_rows = []
+        for yrs in (20, 30, 40):
+            r_youth = calculate_mortgage(loan_wan=wan, years=yrs, annual_rate_pct=youth_rate)
+            r_bank = calculate_mortgage(loan_wan=wan, years=yrs, annual_rate_pct=bank_rate)
+            r_stress = calculate_mortgage(loan_wan=wan, years=yrs, annual_rate_pct=2.75)
+            matrix_rows.append(
+                {
+                    "years": yrs,
+                    "youth": r_youth,
+                    "bank": r_bank,
+                    "stress": r_stress,
+                }
+            )
+
+        base_30y = calculate_mortgage(
+            loan_wan=wan, years=30, annual_rate_pct=youth_rate, grace_years=0, extra_monthly_pay=3000
+        )
+        grace_3y = calculate_mortgage(
+            loan_wan=wan, years=30, annual_rate_pct=youth_rate, grace_years=3, extra_monthly_pay=0
+        )
+
+        neighbors = []
+        for offset in (-2, -1, 1, 2):
+            n_idx = idx + offset
+            if 0 <= n_idx < len(amounts_wan):
+                n_wan = amounts_wan[n_idx]
+                neighbors.append(
+                    {
+                        "label": f"房貸 {n_wan:,} 萬月繳試算",
+                        "url": f"/mortgage/{n_wan}w/",
+                    }
+                )
+
+        faqs = [
+            {
+                "q": f"房貸 {wan:,} 萬貸款 30 年，每個月要繳多少錢？",
+                "a": (
+                    f"以本息平均攤還計算：若適用 {youth_rate}% 利率，房貸 {wan:,} 萬分 30 年每月應繳 NT${fmt_nt(base_30y['monthly_pay'])} 元；"
+                    f"若依一般房貸利率 {bank_rate}% 計算，每月應繳 NT${fmt_nt(matrix_rows[1]['bank']['monthly_pay'])} 元。"
+                    f"若拉長至 40 年期（{youth_rate}%），月付金可降至 NT${fmt_nt(matrix_rows[2]['youth']['monthly_pay'])} 元。"
+                ),
+            },
+            {
+                "q": f"想扛 {wan:,} 萬房貸，家庭月收入建議至少要多少才不會太吃緊？",
+                "a": (
+                    f"依家庭理財安全的「房貸不超過家庭月收 1/3 原則」，30 年期月繳約 {fmt_nt(base_30y['monthly_pay'])} 元，"
+                    f"建議雙薪或個人每月穩定實領收入至少達 NT${fmt_nt(base_30y['recommended_family_income'])} 元以上，較能保留育兒與緊急預備金彈性。"
+                ),
+            },
+            {
+                "q": f"房貸 {wan:,} 萬如果使用 3 年寬限期，寬限期前後月付金差多少？",
+                "a": (
+                    f"以 {youth_rate}% 計算，前 3 年寬限期只繳息每月僅需 NT${fmt_nt(grace_3y['grace_monthly_pay'])} 元；"
+                    f"但第 4 年起本金壓縮在剩餘 27 年攤還，月付金會跳升至 NT${fmt_nt(grace_3y['monthly_pay'])} 元，"
+                    f"且 30 年總利息會比無寬限期多支出約 NT${fmt_nt(grace_3y['grace_extra_interest'])} 元。"
+                ),
+            },
+        ]
+
+        pages.append(
+            {
+                "cluster": "mortgage",
+                "slug": f"{wan}w",
+                "url": f"/mortgage/{wan}w/",
+                "title": f"房貸 {wan:,} 萬月繳多少？20年／30年／40年期本息攤還與寬限期試算表",
+                "meta_description": (
+                    f"房貸 {wan:,} 萬 30 年期月繳約 NT${fmt_nt(base_30y['monthly_pay'])} 元！"
+                    f"完整比較 20/30/40 年期、新青安 vs 一般房貸利率、3 年寬限期跳升金額與提前還款省息攻略。"
+                ),
+                "h1": f"房貸 {wan:,} 萬元月付金試算：20／30／40 年期與寬限期完整對照",
+                "offer_category": "mortgage",
+                "manychat_keyword": "房貸",
+                "loan_wan": wan,
+                "youth_rate": youth_rate,
+                "bank_rate": bank_rate,
+                "matrix_rows": matrix_rows,
+                "base_30y": base_30y,
+                "grace_3y": grace_3y,
+                "neighbors": neighbors,
+                "faqs": faqs,
+                "asuan_tip": (
+                    f"阿算省息秘訣：{wan:,} 萬房貸（30 年期）只要每個月順手多還 3,000 元本金，"
+                    f"整個貸款期間可以直接少繳約 NT${fmt_nt(base_30y['interest_saved_by_extra'])} 元利息，"
+                    f"還款期程還能提早 {base_30y['months_saved_by_extra'] // 12} 年 {base_30y['months_saved_by_extra'] % 12} 個月畢業！"
+                ),
+            }
+        )
+
+    return pages
+
+
+def build_all_pseo_pages(rules: dict[str, Any] | None = None) -> dict[str, list[dict[str, Any]]]:
+    rules = rules or load_rules()
+    return {
+        "salary": build_salary_pseo_pages(rules),
+        "rent": build_rent_pseo_pages(rules),
+        "mortgage": build_mortgage_pseo_pages(rules),
+    }
