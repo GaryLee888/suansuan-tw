@@ -140,14 +140,16 @@ def build_rent_pseo_pages(rules: dict[str, Any] | None = None) -> list[dict[str,
     for idx, c in enumerate(counties):
         slug = c["slug"]
         cname = c["name"]
-        limit = int(c["income_limit_per_person"])
+        limit_3x = int(c.get("income_limit_3x", c["income_limit_per_person"]))
+        limit_35x = int(c["income_limit_per_person"])
 
         scenarios = []
         for label, members, skey in scenario_defs:
+            test_lim = limit_35x if skey in ("newlywed_2yr", "children_1", "children_2", "newlywed_with_1_child") else limit_3x
             calc = calculate_rent_subsidy(
                 county_slug=slug,
                 household_members=members,
-                household_monthly_income=limit * members - 5000,
+                household_monthly_income=test_lim * members - 5000,
                 status_key=skey,
                 actual_rent=25000,
                 rules=rules,
@@ -155,7 +157,12 @@ def build_rent_pseo_pages(rules: dict[str, Any] | None = None) -> list[dict[str,
             scenarios.append({"label": label, "members": members, **calc})
 
         family_income_ceilings = [
-            {"members": m, "max_total_income": limit * m} for m in (1, 2, 3, 4)
+            {
+                "members": m,
+                "max_3x": limit_3x * m,
+                "max_total_income": limit_35x * m,
+            }
+            for m in (1, 2, 3, 4)
         ]
 
         neighbors = []
@@ -177,9 +184,9 @@ def build_rent_pseo_pages(rules: dict[str, Any] | None = None) -> list[dict[str,
             {
                 "q": f"2026 年申請{cname}租金補貼，家庭收入不能超過多少？",
                 "a": (
-                    f"{cname}申請 300 億中央擴大租金補貼的所得標準為「家庭成員每人每月平均所得低於 NT${fmt_nt(limit)} 元」。"
-                    f"換算下來：單身 1 人月收低於 {fmt_nt(limit)} 元、夫妻 2 人合計月收低於 {fmt_nt(limit * 2)} 元、"
-                    f"一家 3 口合計月收低於 {fmt_nt(limit * 3)} 元即可提出申請！"
+                    f"{cname}一般戶申請標準為每人每月平均所得低於 NT${fmt_nt(limit_3x)} 元（最低生活費 3 倍）；"
+                    f"若為新婚 2 年內或育有未成年子女（含胎兒）之婚育家庭，放寬至每人每月平均低於 NT${fmt_nt(limit_35x)} 元（3.5 倍）！"
+                    f"例如一家 3 口育兒家庭合計月收低於 {fmt_nt(limit_35x * 3)} 元即可線上申請。"
                 ),
             },
             {
@@ -206,10 +213,10 @@ def build_rent_pseo_pages(rules: dict[str, Any] | None = None) -> list[dict[str,
                 "url": f"/rent-subsidy/{slug}/",
                 "title": f"2026 {cname}租金補貼金額與資格試算｜單身・新婚 1.5 倍・育兒加碼對照表",
                 "meta_description": (
-                    f"{cname}租屋族必看！每人每月平均所得低於 NT${fmt_nt(limit)} 元即可申請，"
+                    f"{cname}租屋族必看！一般戶月均低於 ${fmt_nt(limit_3x)}、婚育家庭放寬至 ${fmt_nt(limit_35x)} 即可申請，"
                     f"單身月領 {fmt_nt(single_res['monthly_subsidy'])} 元、新婚育兒最高月領 {fmt_nt(newlywed_child['monthly_subsidy'])} 元，30 秒線上試算。"
                 ),
-                "h1": f"2026 {cname}租金補貼資格門檻＆新婚育兒加碼金額試算表",
+                "h1": f"2026 {cname}租金補貼資格門檻（3倍/3.5倍）＆新婚育兒加碼試算表",
                 "offer_category": "rent",
                 "manychat_keyword": "補助",
                 "county": c,
@@ -218,8 +225,8 @@ def build_rent_pseo_pages(rules: dict[str, Any] | None = None) -> list[dict[str,
                 "neighbors": neighbors,
                 "faqs": faqs,
                 "asuan_tip": (
-                    f"阿算提醒{cname}租屋的朋友：雙薪小家庭很容易誤以為收入超標而不敢申請，"
-                    f"但{cname}一家三口合計月收入只要低於 NT${fmt_nt(limit * 3)} 元就符合門檻！記得確認租約地址有合法建號就能線上送件。"
+                    f"阿算提醒{cname}租屋的朋友：雙薪育兒小家庭適用放寬後的 3.5 倍門檻，"
+                    f"{cname}一家三口合計月收入只要低於 NT${fmt_nt(limit_35x * 3)} 元就符合資格！記得確認租約地址具合法房屋稅籍就能線上送件。"
                 ),
             }
         )
