@@ -2,10 +2,16 @@
 
 from __future__ import annotations
 
+from decimal import Decimal, ROUND_HALF_UP
 import json
 import math
 from pathlib import Path
 from typing import Any
+
+
+def round_tw(val: float | Decimal) -> int:
+    """採用台灣政府機關（勞保局／健保署／稅務）標準『傳統四捨五入』，避免 Python 預設銀行家捨入誤差。"""
+    return int(Decimal(str(val)).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT_DIR / "data"
@@ -58,24 +64,30 @@ def calculate_salary(
     nhi_bracket = lookup_bracket(monthly_salary, yr["nhi_brackets"])
     pension_bracket = lookup_bracket(max(monthly_salary, yr["min_monthly_wage"]), PENSION_BRACKETS)
 
-    # 勞保自付額：投保薪資 × 普通事故與就保費率(12.5%) × 勞工負擔比例(20%)，四捨五入
-    labor_employee_fee = round(
-        labor_bracket * yr["labor_insurance_rate"] * yr["labor_employee_share"]
-    )
-    labor_employer_fee = round(
-        labor_bracket * yr["labor_insurance_rate"] * yr["labor_employer_share"]
+    # 勞保自付額（依勞保局官方規定：普通事故 11.5% 與就業保險 1% 分別計算四捨五入後加總！）
+    ord_rate = float(yr.get("labor_ordinary_rate", 0.115))
+    emp_ins_rate = float(yr.get("employment_insurance_rate", 0.01))
+    labor_ordinary_emp = round_tw(Decimal(str(labor_bracket)) * Decimal(str(ord_rate)) * Decimal(str(yr["labor_employee_share"])))
+    labor_job_emp = round_tw(Decimal(str(labor_bracket)) * Decimal(str(emp_ins_rate)) * Decimal(str(yr["labor_employee_share"])))
+    labor_employee_fee = labor_ordinary_emp + labor_job_emp
+
+    labor_employer_fee = (
+        round_tw(Decimal(str(labor_bracket)) * Decimal(str(ord_rate)) * Decimal(str(yr["labor_employer_share"])))
+        + round_tw(Decimal(str(labor_bracket)) * Decimal(str(emp_ins_rate)) * Decimal(str(yr["labor_employer_share"])))
     )
 
-    # 健保自付額：投保金額 × 健保費率(5.17%) × 勞工負擔比例(30%) × (本人1 + 眷屬最多3口)
-    single_nhi_fee = round(nhi_bracket * yr["nhi_rate"] * yr["nhi_employee_share"])
+    # 健保自付額：投保金額 × 健保費率(5.17%) × 勞工負擔比例(30%) 四捨五入後 × (本人1 + 眷屬最多3口)
+    single_nhi_fee = round_tw(
+        Decimal(str(nhi_bracket)) * Decimal(str(yr["nhi_rate"])) * Decimal(str(yr["nhi_employee_share"]))
+    )
     nhi_employee_fee = single_nhi_fee * (1 + billed_dependents)
-    nhi_employer_fee = round(
-        nhi_bracket * yr["nhi_rate"] * yr["nhi_employer_share"] * 1.56
+    nhi_employer_fee = round_tw(
+        Decimal(str(nhi_bracket)) * Decimal(str(yr["nhi_rate"])) * Decimal(str(yr["nhi_employer_share"])) * Decimal("1.56")
     )
 
     # 勞退雇主強制提撥 6% 與勞工自願提繳 0%~6%
-    employer_pension = round(pension_bracket * yr["employer_pension_rate"])
-    voluntary_pension = round(pension_bracket * (voluntary_pension_pct / 100.0))
+    employer_pension = round_tw(Decimal(str(pension_bracket)) * Decimal(str(yr["employer_pension_rate"])))
+    voluntary_pension = round_tw(Decimal(str(pension_bracket)) * Decimal(str(voluntary_pension_pct)) / Decimal("100"))
 
     total_deduction = labor_employee_fee + nhi_employee_fee + voluntary_pension
     net_take_home = monthly_salary - total_deduction
@@ -150,8 +162,15 @@ def calculate_rent_subsidy(
     household_monthly_income = max(int(household_monthly_income), 0)
     actual_rent = max(int(actual_rent), 0)
 
-    per_person_income = round(household_monthly_income / household_members)
-    income_limit = int(county["income_limit_per_person"])
+    per_person_income = round_tw(household_monthly_income / household_members)
+    wedding_child_set = set(rent_cfg.get("wedding_child_statuses", []))
+    is_wedding_or_child = status_key in wedding_child_set
+    # 官方規定：新婚與育兒家庭適用最低生活費 3.5 倍放寬門檻；一般單身或無子女非新婚適用 3 倍門檻
+    income_limit = int(
+        county["income_limit_per_person"]
+        if is_wedding_or_child
+        else county.get("income_limit_3x", county["income_limit_per_person"])
+    )
     income_eligible = per_person_income < income_limit
     eligible = income_eligible and is_legal_housing
 
