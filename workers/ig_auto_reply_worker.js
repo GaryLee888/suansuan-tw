@@ -22,7 +22,7 @@ const KEYWORD_FLOWS = [
     buildDm: (base) =>
       `嗨！我是阿算 🧮 這是你剛才索取的免費薪資精算工具：\n\n` +
       `💰 【2026-2027 薪資實領＆勞退省稅計算機】\n👉 ${base}/tools/salary-calculator/\n\n` +
-      `🏦 【阿算實測：高利活存數位帳戶排行（每年多領 $3,000 買菜金）】\n👉 ${base}/guides/digital-banks/\n\n` +
+      `🏦 【限時領 $500+ 開戶禮：台新 Richart($300)・永豐大戶($200)・王道銀行排行】\n👉 ${base}/guides/digital-banks/\n\n` +
       `隨時輸入「補助」「育兒」或「房貸」也能自動領取其他試算機喔！`
   },
   {
