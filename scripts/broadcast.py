@@ -210,6 +210,36 @@ def publish_threads_post(threads_user_id: str, threads_access_token: str, text: 
         return False
 
 
+def publish_facebook_page_post(
+    fb_page_id: str,
+    fb_page_access_token: str,
+    message: str,
+    link_url: str = "",
+    image_url: str = "",
+) -> bool:
+    """透過 Meta Facebook Page Graph API 全自動發布粉專圖文／導購連結貼文。"""
+    base = f"https://graph.facebook.com/v21.0/{fb_page_id}"
+    try:
+        if image_url:
+            res = _post_form(
+                f"{base}/photos",
+                {
+                    "url": image_url,
+                    "caption": message,
+                    "access_token": fb_page_access_token,
+                },
+            )
+            return bool(res.get("id") or res.get("post_id"))
+        params: dict[str, Any] = {"message": message, "access_token": fb_page_access_token}
+        if link_url:
+            params["link"] = link_url
+        res = _post_form(f"{base}/feed", params)
+        return bool(res.get("id"))
+    except (urllib.error.URLError, TimeoutError, ValueError) as exc:
+        print(f"⚠️ Facebook 粉專自動發文失敗：{exc}")
+        return False
+
+
 def select_pack_for_today(manifest: dict[str, Any]) -> dict[str, Any] | None:
     packs = manifest.get("packs", [])
     if not packs:
@@ -252,6 +282,7 @@ def run_broadcast(dry_run: bool = False, dist_dir: Path = DIST_DIR) -> dict[str,
     tg_sent = False
     ig_sent = False
     threads_sent = False
+    fb_sent = False
 
     if not dry_run:
         tg_token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
@@ -262,14 +293,28 @@ def run_broadcast(dry_run: bool = False, dist_dir: Path = DIST_DIR) -> dict[str,
         ig_token = os.environ.get("IG_ACCESS_TOKEN", "").strip()
         ig_uid = os.environ.get("IG_USER_ID", "").strip()
         _, _, base_url = resolve_site_urls(persona_cfg)
-        if ig_token and ig_uid and selected_pack:
-            # 自動組合網站公開託管之高清 PNG 輪播圖網址清單
+        png_urls: list[str] = []
+        if selected_pack:
             png_urls = [
                 f"{base_url}{s['web_path'].replace('.svg', '.png')}"
                 for s in selected_pack["slides"]
             ]
+        if ig_token and ig_uid and png_urls:
             ig_sent = publish_instagram_carousel_or_single(
                 ig_uid, ig_token, png_urls, selected_pack["caption"]
+            )
+
+        fb_page_id = os.environ.get("FB_PAGE_ID", "").strip()
+        fb_page_token = os.environ.get("FB_PAGE_ACCESS_TOKEN", "").strip()
+        if fb_page_id and fb_page_token:
+            cover_png = png_urls[0] if png_urls else ""
+            tool_link = f"{base_url}{selected_item['related_tool_url']}"
+            fb_sent = publish_facebook_page_post(
+                fb_page_id,
+                fb_page_token,
+                f"{drafts['threads_text']}\n\n👉 全站免費工具傳送門：{base_url}/links/",
+                link_url=tool_link,
+                image_url=cover_png,
             )
 
         th_token = os.environ.get("THREADS_ACCESS_TOKEN", "").strip()
@@ -281,6 +326,7 @@ def run_broadcast(dry_run: bool = False, dist_dir: Path = DIST_DIR) -> dict[str,
         "draft_file": str(out_file),
         "telegram_sent": tg_sent,
         "instagram_sent": ig_sent,
+        "facebook_sent": fb_sent,
         "threads_sent": threads_sent,
         "keyword": selected_item["manychat_keyword"],
     }
