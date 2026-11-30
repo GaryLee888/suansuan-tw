@@ -1,0 +1,64 @@
+{
+  "site_name": "算算日子 SuanSuan",
+  "site_tagline": "阿算的家庭省錢與補助精算室",
+  "site_subtitle": "免翻公文、免背公式！專為台灣上班族與小家庭打造的薪資勞健保、租屋育兒補助、房貸省息一鍵精算工具。",
+  "base_url": "https://suansuan-tw.pages.dev",
+  "language": "zh-Hant-TW",
+  "theme": {
+    "bg_warm": "#FAF8F5",
+    "surface": "#FFFFFF",
+    "primary_green": "#1B6B50",
+    "primary_dark": "#114634",
+    "accent_amber": "#D97706",
+    "accent_soft": "#FEF3C7",
+    "text_main": "#1F2937",
+    "text_muted": "#6B7280"
+  },
+  "persona": {
+    "name": "阿算",
+    "role": "居家工程師・家庭省錢精算控",
+    "avatar_emoji": "🧮",
+    "bio_short": "嗨，我是阿算！一個同樣要扛家庭開銷、受夠複雜公文與銀行條款的居家工程師。我把台灣最新的勞健保、租屋育兒補助與貸款公式全部寫成免費計算機，幫每個小家庭把該領的補助、能省的利息一塊一塊算回來！",
+    "catchphrases": [
+      "別自己翻公文表格了，阿算已經幫大家把公式寫好了！",
+      "省下一筆冤枉錢，比加班兩小時更實在。",
+      "把規則看懂，小家庭一年多留兩萬買菜金並不難！"
+    ],
+    "signoff": "—— 阿算｜算算日子 SuanSuan，陪你把日子算得更輕鬆"
+  },
+  "social_accounts": {
+    "instagram_handle": "@suansuan.tw",
+    "instagram_url": "https://www.instagram.com/suansuan.tw",
+    "threads_handle": "@suansuan.tw",
+    "threads_url": "https://www.threads.net/@suansuan.tw",
+    "telegram_channel": "@suansuan_tw",
+    "telegram_url": "https://t.me/suansuan_tw"
+  },
+  "manychat_keywords": {
+    "salary": {
+      "keyword": "薪水",
+      "dm_preview": "傳送【2026-2027 薪資實領＆勞退節稅一鍵精算機】＋高利活存薪轉包給你！",
+      "target_path": "/tools/salary-calculator/"
+    },
+    "rent": {
+      "keyword": "補助",
+      "dm_preview": "傳送【全台 22 縣市租金補貼＆新婚育兒加碼試算機】給你！",
+      "target_path": "/tools/rent-subsidy/"
+    },
+    "childcare": {
+      "keyword": "育兒",
+      "dm_preview": "傳送【0-6 歲育兒津貼・托育補助・以日育嬰留停試算機】給你！",
+      "target_path": "/tools/childcare-calculator/"
+    },
+    "mortgage": {
+      "keyword": "房貸",
+      "dm_preview": "傳送【房貸月付金・新青安 vs 一般房貸省息試算機】給你！",
+      "target_path": "/tools/mortgage-calculator/"
+    }
+  },
+  "seo": {
+    "google_site_verification": "",
+    "bing_site_verification": "",
+    "ga4_measurement_id": ""
+  }
+}
