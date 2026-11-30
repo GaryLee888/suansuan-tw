@@ -715,22 +715,22 @@ class SiteRenderer:
             )
             ceil_rows = "".join(
                 f"<tr><td>家庭成員 {fc['members']} 人</td>"
-                f"<td>NT$ {fmt_nt(c['income_limit_per_person'])} 元</td>"
-                f"<td><strong>家庭總月收低於 NT$ {fmt_nt(fc['max_total_income'])} 元</strong></td></tr>"
+                f"<td>全家月收 &lt; NT$ {fmt_nt(fc['max_3x'])} 元</td>"
+                f"<td><strong style='color:var(--primary);'>全家月收 &lt; NT$ {fmt_nt(fc['max_total_income'])} 元</strong></td></tr>"
                 for fc in page["family_income_ceilings"]
             )
             detail_html = f"""
-  <h2 class="section-title">📋 {esc(c['name'])}各類家庭與婚育加碼實領金額表</h2>
+  <h2 class="section-title">📋 {esc(c['name'])}各類家庭與婚育加碼實領金額表（核心市區標準）</h2>
   <div class="table-wrap">
     <table>
       <thead><tr><th>申請身分情境</th><th>適用基礎級距</th><th>加碼倍數</th><th>每月可領補貼</th><th>全年總補貼</th></tr></thead>
       <tbody>{scen_rows}</tbody>
     </table>
   </div>
-  <h2 class="section-title">✅ {esc(c['name'])}家庭總月收合格門檻速查（3.5 倍標準）</h2>
+  <h2 class="section-title">✅ {esc(c['name'])}家庭總月收合格門檻對照（一般 3 倍 vs 婚育放寬 3.5 倍）</h2>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>家庭人數</th><th>每人每月平均上限</th><th>全家合計月收入上限</th></tr></thead>
+      <thead><tr><th>家庭人數</th><th>一般／單身戶上限（3倍）</th><th>新婚／育兒家庭放寬上限（3.5倍）</th></tr></thead>
       <tbody>{ceil_rows}</tbody>
     </table>
   </div>"""
