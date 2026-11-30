@@ -50,16 +50,17 @@ def build_topic_pool() -> list[dict[str, Any]]:
     for c in rules["rent_subsidy"]["counties"]:
         slug = c["slug"]
         cname = c["name"]
-        limit = c["income_limit_per_person"]
-        r_s = calculate_rent_subsidy(slug, 1, limit - 3000, "single_under_40", 18000, rules=rules)
-        r_w = calculate_rent_subsidy(slug, 2, limit * 2 - 5000, "newlywed_2yr", 20000, rules=rules)
-        r_k1 = calculate_rent_subsidy(slug, 3, limit * 3 - 5000, "children_1", 22000, rules=rules)
-        r_wk = calculate_rent_subsidy(slug, 3, limit * 3 - 5000, "newlywed_with_1_child", 25000, rules=rules)
+        lim3 = c.get("income_limit_3x", c["income_limit_per_person"])
+        lim35 = c["income_limit_per_person"]
+        r_s = calculate_rent_subsidy(slug, 1, lim3 - 3000, "single_under_40", 18000, rules=rules)
+        r_w = calculate_rent_subsidy(slug, 2, lim35 * 2 - 5000, "newlywed_2yr", 20000, rules=rules)
+        r_k1 = calculate_rent_subsidy(slug, 3, lim35 * 3 - 5000, "children_1", 22000, rules=rules)
+        r_wk = calculate_rent_subsidy(slug, 3, lim35 * 3 - 5000, "newlywed_with_1_child", 25000, rules=rules)
         rows = [
-            ["單身青年(1.2倍)", f"< ${fmt_nt(limit)}", f"${fmt_nt(r_s['monthly_subsidy'])}/月"],
-            ["新婚夫妻(1.5倍)", f"< ${fmt_nt(limit*2)}", f"${fmt_nt(r_w['monthly_subsidy'])}/月"],
-            ["育有1寶家庭", f"< ${fmt_nt(limit*3)}", f"${fmt_nt(r_k1['monthly_subsidy'])}/月"],
-            ["新婚+1寶疊加", f"< ${fmt_nt(limit*3)}", f"${fmt_nt(r_wk['monthly_subsidy'])}/月"],
+            ["單身青年(3倍門檻)", f"< ${fmt_nt(lim3)}", f"${fmt_nt(r_s['monthly_subsidy'])}/月"],
+            ["新婚夫妻(3.5倍放寬)", f"< ${fmt_nt(lim35*2)}", f"${fmt_nt(r_w['monthly_subsidy'])}/月"],
+            ["育有1寶(3.5倍放寬)", f"< ${fmt_nt(lim35*3)}", f"${fmt_nt(r_k1['monthly_subsidy'])}/月"],
+            ["新婚+1寶專案加碼", f"< ${fmt_nt(lim35*3)}", f"${fmt_nt(r_wk['monthly_subsidy'])}/月"],
         ]
         pool.append({
             "topic_id": f"rent-{slug}",
@@ -68,7 +69,7 @@ def build_topic_pool() -> list[dict[str, Any]]:
             "tool_url": f"{LIVE_SITE}/rent-subsidy/{slug}/",
             "threads_text": (
                 f"住在【{cname}】租屋的朋友別白白放棄這筆錢！🏠\n\n"
-                f"很多人以為雙薪就領不到租屋補助，其實 2026 年{cname}只要「全家每人每月平均所得低於 NT${fmt_nt(limit)} 元」就能線上申請（免房東同意）！\n"
+                f"2026 年{cname}一般單身月收低於 NT${fmt_nt(lim3)}、新婚與育兒家庭更放寬到每人月均低於 NT${fmt_nt(lim35)} 就能線上申請（免房東同意）！\n"
                 f"・單身青年每月領：NT${fmt_nt(r_s['monthly_subsidy'])}\n"
                 f"・新婚 2 年內每月領：NT${fmt_nt(r_w['monthly_subsidy'])}\n"
                 f"・新婚＋1寶最高月領：NT${fmt_nt(r_wk['monthly_subsidy'])}（一年省下 ${fmt_nt(r_wk['annual_subsidy'])}！）\n\n"
@@ -76,14 +77,14 @@ def build_topic_pool() -> list[dict[str, Any]]:
             ),
             "ig_caption": (
                 f"住【{cname}】的租屋族與雙薪小家庭一定要存這張表！🏠\n"
-                f"{cname}一家三口合計月收只要低於 NT${fmt_nt(limit*3)} 元就符合 300 億租金補貼門檻，而且完全免房東同意！\n\n"
-                f"💡 順手省錢秘訣：領補助同時，用永豐大戶每月 20 次跨行轉房租 0 手續費（開戶最高領 $200），或開台新 Richart 領 $300 用戶禮！\n\n"
+                f"{cname}婚育家庭適用 3.5 倍放寬門檻，一家三口合計月收只要低於 NT${fmt_nt(lim35*3)} 元就符合資格，而且免房東同意！\n\n"
+                f"💡 順手省錢秘訣：用永豐大戶每月 20 次跨行轉房租 0 手續費（開戶最高領 $200），或開台新 Richart 領 $300 用戶禮！\n\n"
                 f"👇 底下留言【補助】兩個字，阿算自動傳送「{cname}租金補貼一鍵試算機＋領 $500 開戶禮攻略」給你！\n"
                 f"#算算日子 #{cname} #租金補貼 #租屋補助 #新婚加碼 #育兒補貼 #家庭理財"
             ),
             "slides": [
-                {"type": "cover", "tag": f"{cname}租屋族必存表", "lines": [f"{cname}租屋補助", "雙薪家庭也能領", f"最高月領 ${fmt_nt(r_wk['monthly_subsidy'])}"], "sub": "免房東同意！30秒看懂所得門檻與婚育加碼", "handle": handle},
-                {"type": "table", "header": f"{cname}各身分月領金額與全家月收上限", "cols": ["申請身分", "全家總月收上限", "每月補貼"], "rows": rows, "note": f"{cname}每人每月平均所得門檻為 ${fmt_nt(limit)} 元"},
+                {"type": "cover", "tag": f"{cname}租屋族必存表", "lines": [f"{cname}租屋補助", "雙薪家庭也能領", f"最高月領 ${fmt_nt(r_wk['monthly_subsidy'])}"], "sub": "免房東同意！30秒看懂 3倍/3.5倍門檻與婚育加碼", "handle": handle},
+                {"type": "table", "header": f"{cname}各身分月領金額與全家月收上限", "cols": ["申請身分", "全家總月收上限", "每月補貼"], "rows": rows, "note": f"一般戶每人上限 ${fmt_nt(lim3)}｜婚育放寬至 ${fmt_nt(lim35)}"},
                 {"type": "tips", "title": f"申請{cname}租金補貼 3 個省錢關鍵", "bullets": [
                     ["1. 免房東身分證、免房東同意", "只要有租賃契約且房屋具合法稅籍（非頂加違建）即可線上送件！"],
                     ["2. 匯房租別再被扣 15 元手續費", "善用數位帳戶每月免費跨轉次數，一年省下好幾杯咖啡錢。"],
