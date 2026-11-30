@@ -125,21 +125,39 @@ def collect_project_files(root: Path) -> list[Path]:
 
 
 def wait_for_workflow_completion(owner: str, repo: str, token: str) -> tuple[bool, str]:
-    print("\n⏳ 正在連線監控 GitHub 雲端網站編譯進度（約需 45～75 秒，請勿關閉視窗）...")
-    time.sleep(5)
-    for elapsed in range(5, 185, 6):
-        st, runs_data = gh_api("GET", f"/repos/{owner}/{repo}/actions/runs?per_page=1", token)
+    print("\n⏳ 正在連線監控 GitHub 雲端網站編譯進度（約需 50～80 秒，請勿關閉視窗）...")
+    time.sleep(6)
+    for elapsed in range(6, 210, 6):
+        st, runs_data = gh_api("GET", f"/repos/{owner}/{repo}/actions/runs?per_page=5", token)
         runs = runs_data.get("workflow_runs", []) if st == 200 else []
         if runs:
-            latest = runs[0]
-            run_status = latest.get("status", "")
-            conclusion = latest.get("conclusion")
-            html_url = latest.get("html_url", f"https://github.com/{owner}/{repo}/actions")
-            if run_status == "completed":
-                if conclusion == "success":
-                    return True, html_url
-                return False, f"雲端工作流結束狀態：{conclusion}（詳見 {html_url}）"
-            print(f"   🔄 雲端正在編譯 149 個網頁與 PNG 圖卡中...（已執行 {elapsed} 秒，狀態：{run_status}）")
+            # 優先尋找正在排隊或執行中的最新任務（忽略被新提交自動取代而 cancelled 的舊任務）
+            active = [r for r in runs if r.get("status") != "completed"]
+            if active:
+                cur = active[0]
+                print(f"   🔄 雲端正在編譯 149 個網頁與 PNG 圖卡中...（已執行 {elapsed} 秒，狀態：{cur.get('status')}）")
+                time.sleep(6)
+                continue
+
+            # 全部皆已 completed，取最新一筆非 cancelled 的結果
+            non_cancelled = [r for r in runs if r.get("conclusion") != "cancelled"]
+            target = non_cancelled[0] if non_cancelled else runs[0]
+            conclusion = target.get("conclusion")
+            run_id = target.get("id")
+            html_url = target.get("html_url", f"https://github.com/{owner}/{repo}/actions")
+            if conclusion == "success":
+                return True, html_url
+
+            # 若失敗，自動抓出哪一個步驟報錯方便秒速診斷
+            failed_step_msg = ""
+            st_j, jobs_data = gh_api("GET", f"/repos/{owner}/{repo}/actions/runs/{run_id}/jobs", token)
+            if st_j == 200:
+                for job in jobs_data.get("jobs", []):
+                    for step in job.get("steps", []):
+                        if step.get("conclusion") == "failure":
+                            failed_step_msg = f"｜失敗步驟：{step.get('name')}"
+                            break
+            return False, f"雲端工作流狀態：{conclusion}{failed_step_msg}（詳見 {html_url}）"
         else:
             print(f"   🔄 等待雲端排程啟動中...（{elapsed} 秒）")
         time.sleep(6)
@@ -207,6 +225,7 @@ def main() -> None:
 
     files = collect_project_files(ROOT_DIR)
     print(f"☁️ 正在同步最新修正檔案（共檢查 {len(files)} 個檔案）...")
+    updated_count = 0
     for idx, fpath in enumerate(files, start=1):
         rel_posix = fpath.relative_to(ROOT_DIR).as_posix()
         raw_bytes = fpath.read_bytes()
@@ -227,15 +246,17 @@ def main() -> None:
         if st_put not in (200, 201):
             print(f"❌ 上傳 {rel_posix} 失敗（HTTP {st_put}）：{put_res.get('message', '')}")
             sys.exit(1)
+        updated_count += 1
         print(f"   ✔ 已更新：{rel_posix}")
 
-    # 主動觸發最新雲端編譯與發布
-    gh_api(
-        "POST",
-        f"/repos/{owner}/{repo}/actions/workflows/daily_autopilot.yml/dispatches",
-        token,
-        {"ref": default_branch},
-    )
+    # 若本次無檔案變更，才手動觸發一次雲端編譯（避免重複觸發）
+    if updated_count == 0:
+        gh_api(
+            "POST",
+            f"/repos/{owner}/{repo}/actions/workflows/daily_autopilot.yml/dispatches",
+            token,
+            {"ref": default_branch},
+        )
 
     ok, detail = wait_for_workflow_completion(owner, repo, token)
     owner_lower = owner.lower()
