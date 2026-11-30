@@ -99,7 +99,7 @@ export default {
     // 2. 接收 IG 留言與私訊事件 (POST)
     if (request.method === "POST") {
       const payload = await request.json();
-      const base = (env.SITE_BASE_URL || "https://suansuan-tw.pages.dev").replace(/\/$/, "");
+      const base = (env.SITE_BASE_URL || "https://garylee888.github.io/suansuan-tw").replace(/\/$/, "");
       const token = env.IG_ACCESS_TOKEN;
       const igUserId = env.IG_USER_ID;
 
