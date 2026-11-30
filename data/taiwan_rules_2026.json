@@ -1,0 +1,122 @@
+{
+  "updated_at": "2026-11-30",
+  "salary_rules": {
+    "2026": {
+      "label": "2026 年現行標準（最低工資 29,500 元）",
+      "min_monthly_wage": 29500,
+      "min_hourly_wage": 196,
+      "labor_insurance_rate": 0.125,
+      "labor_employee_share": 0.20,
+      "labor_employer_share": 0.70,
+      "labor_brackets": [
+        29500, 30300, 31800, 33300, 34800, 36300, 38200, 40100, 42000, 43900, 45800
+      ],
+      "nhi_rate": 0.0517,
+      "nhi_employee_share": 0.30,
+      "nhi_employer_share": 0.60,
+      "nhi_max_dependents_charged": 3,
+      "nhi_brackets": [
+        29500, 30300, 31800, 33300, 34800, 36300, 38200, 40100, 42000, 43900, 45800,
+        48200, 50600, 53000, 55400, 57800, 60800, 63800, 66800, 69800, 72800,
+        76500, 80200, 83900, 87600, 92100, 96600, 101100, 105600, 110100,
+        115500, 120900, 126300, 131700, 137100, 142500, 147900, 150000,
+        156400, 162800, 169200, 175600, 182000, 189500, 197000, 204500, 212000,
+        219500, 228200, 236900, 245600, 254300, 263000, 273000, 283000, 293000, 303000, 313000
+      ],
+      "employer_pension_rate": 0.06
+    },
+    "2027": {
+      "label": "2027 年拍板新制（最低工資 30,900 元）",
+      "min_monthly_wage": 30900,
+      "min_hourly_wage": 205,
+      "labor_insurance_rate": 0.125,
+      "labor_employee_share": 0.20,
+      "labor_employer_share": 0.70,
+      "labor_brackets": [
+        30900, 31800, 33300, 34800, 36300, 38200, 40100, 42000, 43900, 45800
+      ],
+      "nhi_rate": 0.0517,
+      "nhi_employee_share": 0.30,
+      "nhi_employer_share": 0.60,
+      "nhi_max_dependents_charged": 3,
+      "nhi_brackets": [
+        30900, 31800, 33300, 34800, 36300, 38200, 40100, 42000, 43900, 45800,
+        48200, 50600, 53000, 55400, 57800, 60800, 63800, 66800, 69800, 72800,
+        76500, 80200, 83900, 87600, 92100, 96600, 101100, 105600, 110100,
+        115500, 120900, 126300, 131700, 137100, 142500, 147900, 150000,
+        156400, 162800, 169200, 175600, 182000, 189500, 197000, 204500, 212000,
+        219500, 228200, 236900, 245600, 254300, 263000, 273000, 283000, 293000, 303000, 313000
+      ],
+      "employer_pension_rate": 0.06
+    }
+  },
+  "rent_subsidy": {
+    "multipliers": {
+      "none": 1.0,
+      "single_under_40": 1.2,
+      "newlywed_2yr": 1.5,
+      "children_1": 1.4,
+      "children_2": 1.6,
+      "children_3_plus": 1.8,
+      "newlywed_with_1_child": 1.9,
+      "newlywed_with_2_children": 2.1,
+      "newlywed_with_3_plus_children": 2.3,
+      "low_income_vulnerable": 1.4,
+      "social_vulnerable": 1.2
+    },
+    "counties": [
+      {"slug": "taipei", "name": "臺北市", "region": "北部", "income_limit_per_person": 71327, "tier1": 8000, "tier2": 5000, "tier3": 3000},
+      {"slug": "new-taipei", "name": "新北市", "region": "北部", "income_limit_per_person": 59150, "tier1": 5000, "tier2": 4000, "tier3": 2400},
+      {"slug": "taoyuan", "name": "桃園市", "region": "北部", "income_limit_per_person": 58685, "tier1": 5000, "tier2": 4000, "tier3": 2400},
+      {"slug": "taichung", "name": "臺中市", "region": "中部", "income_limit_per_person": 56616, "tier1": 5000, "tier2": 4000, "tier3": 2400},
+      {"slug": "tainan", "name": "臺南市", "region": "南部", "income_limit_per_person": 54303, "tier1": 4000, "tier2": 3200, "tier3": 2200},
+      {"slug": "kaohsiung", "name": "高雄市", "region": "南部", "income_limit_per_person": 55633, "tier1": 4000, "tier2": 3200, "tier3": 2200},
+      {"slug": "hsinchu-city", "name": "新竹市", "region": "北部", "income_limit_per_person": 52749, "tier1": 5000, "tier2": 4000, "tier3": 2400},
+      {"slug": "hsinchu-county", "name": "新竹縣", "region": "北部", "income_limit_per_person": 52749, "tier1": 5000, "tier2": 4000, "tier3": 2400},
+      {"slug": "keelung", "name": "基隆市", "region": "北部", "income_limit_per_person": 52749, "tier1": 3600, "tier2": 3200, "tier3": 2000},
+      {"slug": "yilan", "name": "宜蘭縣", "region": "東部", "income_limit_per_person": 52749, "tier1": 3600, "tier2": 3200, "tier3": 2000},
+      {"slug": "miaoli", "name": "苗栗縣", "region": "中部", "income_limit_per_person": 52749, "tier1": 3600, "tier2": 3200, "tier3": 2000},
+      {"slug": "changhua", "name": "彰化縣", "region": "中部", "income_limit_per_person": 52749, "tier1": 3600, "tier2": 3200, "tier3": 2000},
+      {"slug": "nantou", "name": "南投縣", "region": "中部", "income_limit_per_person": 52749, "tier1": 3600, "tier2": 3200, "tier3": 2000},
+      {"slug": "yunlin", "name": "雲林縣", "region": "南部", "income_limit_per_person": 52749, "tier1": 3600, "tier2": 3200, "tier3": 2000},
+      {"slug": "chiayi-city", "name": "嘉義市", "region": "南部", "income_limit_per_person": 52749, "tier1": 3600, "tier2": 3200, "tier3": 2000},
+      {"slug": "chiayi-county", "name": "嘉義縣", "region": "南部", "income_limit_per_person": 52749, "tier1": 3600, "tier2": 3200, "tier3": 2000},
+      {"slug": "pingtung", "name": "屏東縣", "region": "南部", "income_limit_per_person": 52749, "tier1": 3600, "tier2": 3200, "tier3": 2000},
+      {"slug": "hualien", "name": "花蓮縣", "region": "東部", "income_limit_per_person": 52749, "tier1": 3600, "tier2": 3200, "tier3": 2000},
+      {"slug": "taitung", "name": "臺東縣", "region": "東部", "income_limit_per_person": 52749, "tier1": 3600, "tier2": 3200, "tier3": 2000},
+      {"slug": "penghu", "name": "澎湖縣", "region": "離島", "income_limit_per_person": 52749, "tier1": 3600, "tier2": 3200, "tier3": 2000},
+      {"slug": "kinmen", "name": "金門縣", "region": "離島", "income_limit_per_person": 49371, "tier1": 3600, "tier2": 3000, "tier3": 2000},
+      {"slug": "lienchiang", "name": "連江縣", "region": "離島", "income_limit_per_person": 49371, "tier1": 3600, "tier2": 3000, "tier3": 2000}
+    ]
+  },
+  "childcare": {
+    "self_care_allowance": {
+      "1": 5000,
+      "2": 6000,
+      "3": 7000
+    },
+    "public_daycare_subsidy": {
+      "1": 7000,
+      "2": 8000,
+      "3": 9000
+    },
+    "quasi_public_daycare_subsidy": {
+      "1": 13000,
+      "2": 14000,
+      "3": 15000
+    },
+    "low_income_extra": {
+      "none": 0,
+      "mid_low": 2000,
+      "low": 4000
+    },
+    "parental_leave_rate": 0.80,
+    "parental_leave_max_months_per_parent": 6,
+    "daily_flexible_leave_max_days_per_parent": 30
+  },
+  "mortgage_presets": {
+    "new_youth_rate": 2.275,
+    "general_bank_rate": 2.45,
+    "new_youth_max_amount_wan": 1000
+  }
+}
