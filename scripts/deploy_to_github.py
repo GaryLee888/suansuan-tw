@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import os
 import sys
 import time
 import urllib.error
@@ -183,6 +184,8 @@ def main() -> None:
         if not token:
             print("❌ 未輸入 Token，已取消。")
             sys.exit(1)
+        os.system("cls" if os.name == "nt" else "clear")
+        print("🔒 已安全儲存並自動清除畫面上的 Token（截圖也不怕外洩！）")
 
     status, user_info = gh_api("GET", "/user", token)
     if status != 200 or "login" not in user_info:
