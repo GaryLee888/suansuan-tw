@@ -113,15 +113,30 @@ class FullBuildAndAutomationTests(unittest.TestCase):
         root = ET.fromstring(sitemap_xml)
         self.assertGreaterEqual(len(root.findall("{http://www.sitemaps.org/schemas/sitemap/0.9}url")), 140)
 
-        # 檢查全站 145 個 HTML 內部連結與靜態資源零死鏈
+        # 檢查全站 HTML 內部連結與靜態資源零死鏈（自動相容 GitHub Pages 子路徑如 /suansuan-tw）
+        import json
         import re
+        from src.site_urls import resolve_site_urls
+
+        persona_cfg = json.loads((Path(__file__).resolve().parent.parent / "data" / "persona_config.json").read_text(encoding="utf-8"))
+        _, resolved_bp, _ = resolve_site_urls(persona_cfg)
+
         html_files = list(self.tmp_dir.rglob("*.html"))
         self.assertGreaterEqual(len(html_files), 144)
         for hf in html_files:
             text = hf.read_text(encoding="utf-8")
             for ref in re.findall(r'(?:href|src)="(/[^"#?]*)"', text):
-                rel = ref.lstrip("/")
-                exists = (self.tmp_dir / rel).exists() or (self.tmp_dir / rel / "index.html").exists()
+                clean_ref = ref
+                if resolved_bp and clean_ref.startswith(resolved_bp + "/"):
+                    clean_ref = clean_ref[len(resolved_bp):]
+                elif resolved_bp and clean_ref == resolved_bp:
+                    clean_ref = "/"
+                rel = clean_ref.lstrip("/")
+                exists = (
+                    rel == ""
+                    or (self.tmp_dir / rel).exists()
+                    or (self.tmp_dir / rel / "index.html").exists()
+                )
                 self.assertTrue(exists, f"Broken internal reference {ref} in {hf}")
 
         b_res = run_broadcast(dry_run=True, dist_dir=self.tmp_dir)
