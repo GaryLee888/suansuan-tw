@@ -48,7 +48,11 @@
       const nhiB = lookupBracket(sal, yr.nhi_brackets);
       const penB = lookupBracket(Math.max(sal, yr.min_monthly_wage), PENSION_BRACKETS);
 
-      const laborFee = Math.round(laborB * yr.labor_insurance_rate * yr.labor_employee_share);
+      const ordRate = yr.labor_ordinary_rate || 0.115;
+      const empInsRate = yr.employment_insurance_rate || 0.01;
+      const laborFee =
+        Math.round(laborB * ordRate * yr.labor_employee_share) +
+        Math.round(laborB * empInsRate * yr.labor_employee_share);
       const singleNhi = Math.round(nhiB * yr.nhi_rate * yr.nhi_employee_share);
       const nhiFee = singleNhi * (1 + dep);
       const volPen = Math.round(penB * (penPct / 100));
@@ -100,7 +104,12 @@
       const actualRent = Math.max(0, parseInt(actualEl.value || "0", 10));
 
       const perPerson = Math.round(income / members);
-      const eligible = perPerson < county.income_limit_per_person;
+      const weddingChildList = cfg.wedding_child_statuses || [];
+      const isWeddingOrChild = weddingChildList.indexOf(statusKey) !== -1;
+      const applicableLimit = isWeddingOrChild
+        ? county.income_limit_per_person
+        : (county.income_limit_3x || county.income_limit_per_person);
+      const eligible = perPerson < applicableLimit;
       const mult = cfg.multipliers[statusKey] || 1.0;
 
       let base = county.tier2;
@@ -116,11 +125,12 @@
       const monthly = eligible ? Math.min(raw, actualRent) : 0;
 
       const statusBadge = document.getElementById("res-rent-status");
+      const limitTag = isWeddingOrChild ? "婚育3.5倍門檻" : "一般3倍門檻";
       if (eligible) {
-        statusBadge.textContent = "✅ 符合所得門檻（每人月均 $" + fmt(perPerson) + " < 門檻 $" + fmt(county.income_limit_per_person) + "）";
+        statusBadge.textContent = "✅ 符合" + limitTag + "（每人月均 $" + fmt(perPerson) + " < $" + fmt(applicableLimit) + "）";
         statusBadge.style.color = "#A7F3D0";
       } else {
-        statusBadge.textContent = "⚠️ 超過該縣市所得門檻（每人月均 $" + fmt(perPerson) + " ≥ 門檻 $" + fmt(county.income_limit_per_person) + "）";
+        statusBadge.textContent = "⚠️ 超過" + limitTag + "（每人月均 $" + fmt(perPerson) + " ≥ $" + fmt(applicableLimit) + "）";
         statusBadge.style.color = "#FCA5A5";
       }
 
