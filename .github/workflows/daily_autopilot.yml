@@ -59,8 +59,10 @@ jobs:
           SITE_BASE_PATH: ${{ vars.SITE_BASE_PATH || '' }}
         run: python build.py
 
-      - name: Run automated unit & zero-broken-link tests
-        run: python -m unittest discover -s tests -v
+      - name: Run automated unit, formula precision & zero-broken-link tests
+        run: |
+          python -m scripts.pre_publish_check
+          python -m unittest discover -s tests -v
 
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v4
