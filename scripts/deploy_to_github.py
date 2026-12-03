@@ -17,8 +17,15 @@ from typing import Any
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 ENV_FILE = ROOT_DIR / ".env"
-SKIP_DIRS = {"dist", "__pycache__", ".git", ".venv", "venv"}
+SKIP_DIRS = {"dist", "__pycache__", ".git", ".venv", "venv", "generated_assets"}
 SKIP_EXTS = {".pyc", ".pyo", ".pyd", ".bat", ".html"}
+SKIP_FILES = {
+    ".env",
+    "suansuan_config.json",
+    "suansuan_history.json",
+    "suansuan_usage.json",
+    "suansuan_replied_comments.json",
+}
 
 
 def git_blob_sha1(raw_bytes: bytes) -> str:
@@ -116,7 +123,11 @@ def collect_project_files(root: Path) -> list[Path]:
         rel_parts = p.relative_to(root).parts
         if any(part in SKIP_DIRS for part in rel_parts):
             continue
-        if p.name == ".env" or p.suffix.lower() in SKIP_EXTS:
+        if (
+            p.name in SKIP_FILES
+            or p.name.startswith("suansuan_auto_studio")
+            or p.suffix.lower() in SKIP_EXTS
+        ):
             continue
         if rel_parts[0] == ".github":
             workflow_files.append(p)
