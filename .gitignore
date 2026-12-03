@@ -3,3 +3,9 @@ __pycache__/
 dist/
 .env
 .venv/
+generated_assets/
+suansuan_config.json
+suansuan_history.json
+suansuan_usage.json
+suansuan_replied_comments.json
+suansuan_auto_studio*.py
