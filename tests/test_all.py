@@ -28,6 +28,15 @@ class CalculatorAccuracyTests(unittest.TestCase):
 
         r27 = calculate_salary(29500, year="2027", dependents=0, voluntary_pension_pct=0)
         self.assertEqual(r27["labor_bracket"], 30900)
+        # 2027 勞保費率合計 13%（普通事故 12%＋就保 1%）：30,900 級距自付 804 元
+        self.assertEqual(calculate_salary(30900, year="2027")["labor_employee_fee"], 804)
+        # 勞退分級表：2026 月薪 29,500 提繳工資 29,500、雇主 6% = 1,770
+        self.assertEqual(r26["pension_bracket"], 29500)
+        self.assertEqual(r26["employer_pension"], 1770)
+        # 2027 月薪 30,900 提繳工資 30,900、雇主 6% = 1,854
+        r27mw = calculate_salary(30900, year="2027")
+        self.assertEqual(r27mw["pension_bracket"], 30900)
+        self.assertEqual(r27mw["employer_pension"], 1854)
 
         # 勞保最高投保級距上限 45,800 元測試
         high = calculate_salary(90000, year="2026", dependents=0, voluntary_pension_pct=6, marginal_tax_rate_pct=12)
@@ -62,6 +71,29 @@ class CalculatorAccuracyTests(unittest.TestCase):
         self.assertFalse(over["eligible"])
         self.assertEqual(over["monthly_subsidy"], 0)
 
+        # 第一級判定：3 孩家庭不自動第一級（臺北第2級 5,000×1.8=9,000）
+        tp_3kids = calculate_rent_subsidy(
+            "taipei", household_members=5, household_monthly_income=150000,
+            status_key="children_pre2026_3_plus", actual_rent=25000,
+        )
+        self.assertEqual(tp_3kids["tier_used"], 2)
+        self.assertEqual(tp_3kids["monthly_subsidy"], 9000)
+        # 2 人中低收為第二級、3 人中低收才第一級
+        self.assertEqual(calculate_rent_subsidy("taipei", 2, 60000, "mid_low_income", 20000)["tier_used"], 2)
+        self.assertEqual(calculate_rent_subsidy("taipei", 3, 90000, "mid_low_income", 20000)["tier_used"], 1)
+        # 四都非核心區級距：新北非核心單身青年 2,000×1.2=2,400
+        ntp_rural = calculate_rent_subsidy(
+            "new-taipei", household_members=1, household_monthly_income=30000,
+            status_key="single_under_40", actual_rent=12000, district_group=1,
+        )
+        self.assertEqual(ntp_rural["monthly_subsidy"], 2400)
+        # 月租超過上限不符合（臺北上限 55,000）
+        over_rent = calculate_rent_subsidy("taipei", 1, 30000, "single_under_40", 80000)
+        self.assertFalse(over_rent["eligible"])
+        # 新生兒加碼擇高：2026 後新生兒 1 人 2.0 倍
+        nb = calculate_rent_subsidy("taipei", 3, 120000, "newborn_2026_1", 25000)
+        self.assertEqual(nb["monthly_subsidy"], 10000)
+
         # 實際房租低於補貼上限時，以實際房租為準
         capped = calculate_rent_subsidy(
             "taipei", household_members=2, household_monthly_income=80000, status_key="newlywed_with_1_child", actual_rent=5500
@@ -73,12 +105,23 @@ class CalculatorAccuracyTests(unittest.TestCase):
         self.assertEqual(cc["selected_monthly_subsidy"], 14000)
         self.assertEqual(cc["parental_leave_monthly"], round(45800 * 0.8))
         self.assertEqual(cc["daily_leave_benefit"], round((45800 * 0.8 / 30) * 15))
+        # 上限鎖定：整月最多 6 個月、以日最多 30 日、月津貼最高 36,640
+        cc_cap = calculate_childcare(parent_salary=90000, leave_months=12, flexible_days=60)
+        self.assertEqual(cc_cap["leave_months"], 6)
+        self.assertEqual(cc_cap["flexible_days"], 30)
+        self.assertEqual(cc_cap["parental_leave_monthly"], 36640)
+        # 弱勢加發：準公共第 1 胎低收 13,000+4,000=17,000
+        cc_low = calculate_childcare(birth_order=1, care_mode="quasi_public", income_status="low")
+        self.assertEqual(cc_low["selected_monthly_subsidy"], 17000)
 
     def test_mortgage_amortization_and_extra_pay(self) -> None:
         mg = calculate_mortgage(loan_wan=1000, years=30, annual_rate_pct=2.275, grace_years=0, extra_monthly_pay=3000)
         self.assertTrue(38000 <= mg["monthly_pay"] <= 38800)
         self.assertGreater(mg["interest_saved_by_extra"], 350000)
         self.assertGreater(mg["months_saved_by_extra"], 24)
+        # 青安3.0前3年 1.775%：1,000 萬 30 年月付約 35,847
+        mg_youth = calculate_mortgage(loan_wan=1000, years=30, annual_rate_pct=1.775)
+        self.assertTrue(35500 <= mg_youth["monthly_pay"] <= 36200)
 
 
 class FullBuildAndAutomationTests(unittest.TestCase):
