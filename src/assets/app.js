@@ -2,15 +2,16 @@
 (function () {
   "use strict";
 
-  const PENSION_BRACKETS = [
+  const PENSION_BRACKETS_2026 = [
     1500, 3000, 4500, 6000, 7500, 8700, 9900, 11100, 12540, 13500, 15840,
     16500, 17280, 17880, 19047, 20008, 21009, 22000, 23100, 24000, 25250,
-    26400, 27600, 28800, 30300, 31800, 33300, 34800, 36300, 38200, 40100,
-    42000, 43900, 45800, 48200, 50600, 53000, 55400, 57800, 60800, 63800,
-    66800, 69800, 72800, 76500, 80200, 83900, 87600, 92100, 96600, 101100,
-    105600, 110100, 115500, 120900, 126300, 131700, 137100, 142500, 147900,
-    150000
+    26400, 27600, 28590, 29500, 30300, 31800, 33300, 34800, 36300, 38200,
+    40100, 42000, 43900, 45800, 48200, 50600, 53000, 55400, 57800, 60800,
+    63800, 66800, 69800, 72800, 76500, 80200, 83900, 87600, 92100, 96600,
+    101100, 105600, 110100, 115500, 120900, 126300, 131700, 137100, 142500,
+    147900, 150000
   ];
+  const PENSION_BRACKETS_2027 = PENSION_BRACKETS_2026.map(function (b) { return b === 30300 ? 30900 : b; });
 
   function fmt(num) {
     return Math.round(num).toLocaleString("zh-TW");
@@ -46,7 +47,7 @@
 
       const laborB = lookupBracket(sal, yr.labor_brackets);
       const nhiB = lookupBracket(sal, yr.nhi_brackets);
-      const penB = lookupBracket(Math.max(sal, yr.min_monthly_wage), PENSION_BRACKETS);
+      const penB = lookupBracket(Math.max(sal, yr.min_monthly_wage), yrKey === "2027" ? PENSION_BRACKETS_2027 : PENSION_BRACKETS_2026);
 
       const ordRate = yr.labor_ordinary_rate || 0.115;
       const empInsRate = yr.employment_insurance_rate || 0.01;
@@ -89,10 +90,22 @@
     if (!root || !window.SUANSUAN_RULES) return;
 
     const countyEl = document.getElementById("rent-county");
+    const districtEl = document.getElementById("rent-district");
     const membersEl = document.getElementById("rent-members");
     const incomeEl = document.getElementById("rent-income");
     const statusEl = document.getElementById("rent-status");
     const actualEl = document.getElementById("rent-actual");
+
+    function syncDistricts() {
+      if (!districtEl) return;
+      const cfg0 = window.SUANSUAN_RULES.rent_subsidy;
+      const c0 = cfg0.counties.find(function (c) { return c.slug === countyEl.value; }) || cfg0.counties[0];
+      const groups = c0.district_groups || [];
+      districtEl.innerHTML = groups.length
+        ? groups.map(function (g, i) { return '<option value="' + i + '">' + g.label + "</option>"; }).join("")
+        : '<option value="0">全縣市適用（無行政區分組）</option>';
+      districtEl.disabled = !groups.length;
+    }
 
     function update() {
       const cfg = window.SUANSUAN_RULES.rent_subsidy;
@@ -109,16 +122,18 @@
       const applicableLimit = isWeddingOrChild
         ? county.income_limit_per_person
         : (county.income_limit_3x || county.income_limit_per_person);
-      const eligible = perPerson < applicableLimit;
+      const rentCap = county.rent_cap || 39000;
+      const rentWithinCap = actualRent <= rentCap;
+      const eligible = perPerson < applicableLimit && rentWithinCap;
       const mult = cfg.multipliers[statusKey] || 1.0;
 
-      let base = county.tier2;
-      if (statusKey === "low_income_vulnerable" && members >= 2) {
-        base = county.tier1;
-      } else if (statusKey === "children_3_plus" && members >= 4) {
-        base = county.tier1;
+      const groups = county.district_groups || [];
+      const group = groups.length ? groups[Math.min(groups.length - 1, Math.max(0, parseInt((districtEl && districtEl.value) || "0", 10)))] : county;
+      let base = group.tier2;
+      if ((statusKey === "low_income" && members >= 2) || (statusKey === "mid_low_income" && members >= 3)) {
+        base = group.tier1;
       } else if (statusKey === "single_under_40" && members === 1) {
-        base = county.tier3;
+        base = group.tier3;
       }
 
       const raw = Math.round(base * mult);
@@ -127,8 +142,11 @@
       const statusBadge = document.getElementById("res-rent-status");
       const limitTag = isWeddingOrChild ? "婚育3.5倍門檻" : "一般3倍門檻";
       if (eligible) {
-        statusBadge.textContent = "✅ 符合" + limitTag + "（每人月均 $" + fmt(perPerson) + " < $" + fmt(applicableLimit) + "）";
+        statusBadge.textContent = "✅ 所得符合" + limitTag + "（每人月均 $" + fmt(perPerson) + " < $" + fmt(applicableLimit) + "），仍須通過其他審查";
         statusBadge.style.color = "#A7F3D0";
+      } else if (!rentWithinCap) {
+        statusBadge.textContent = "⚠️ 月租超過上限 $" + fmt(rentCap) + "，不符合申請資格";
+        statusBadge.style.color = "#FCA5A5";
       } else {
         statusBadge.textContent = "⚠️ 超過" + limitTag + "（每人月均 $" + fmt(perPerson) + " ≥ $" + fmt(applicableLimit) + "）";
         statusBadge.style.color = "#FCA5A5";
@@ -141,10 +159,12 @@
       document.getElementById("res-rent-net").textContent = "NT$ " + fmt(Math.max(0, actualRent - monthly)) + " /月";
     }
 
-    [countyEl, membersEl, incomeEl, statusEl, actualEl].forEach(function (el) {
+    countyEl.addEventListener("change", syncDistricts);
+    [countyEl, districtEl, membersEl, incomeEl, statusEl, actualEl].filter(Boolean).forEach(function (el) {
       el.addEventListener("input", update);
       el.addEventListener("change", update);
     });
+    syncDistricts();
     update();
   }
 
@@ -154,6 +174,7 @@
 
     const orderEl = document.getElementById("cc-order");
     const modeEl = document.getElementById("cc-mode");
+    const incomeEl2 = document.getElementById("cc-income-status");
     const salEl = document.getElementById("cc-salary");
     const monthsEl = document.getElementById("cc-months");
     const daysEl = document.getElementById("cc-days");
@@ -164,17 +185,18 @@
       const orderKey = orderEl.value;
       const mode = modeEl.value;
       const sal = Math.max(0, parseInt(salEl.value || "0", 10));
-      const months = Math.max(0, Math.min(12, parseInt(monthsEl.value || "6", 10)));
-      const days = Math.max(0, Math.min(60, parseInt(daysEl.value || "10", 10)));
+      const months = Math.max(0, Math.min(6, parseInt(monthsEl.value || "6", 10)));
+      const days = Math.max(0, Math.min(30, parseInt(daysEl.value || "10", 10)));
 
+      const extra = (cc.low_income_extra || {})[(incomeEl2 && incomeEl2.value) || "none"] || 0;
       const map = {
         self_care: cc.self_care_allowance[orderKey],
-        public: cc.public_daycare_subsidy[orderKey],
-        quasi_public: cc.quasi_public_daycare_subsidy[orderKey]
+        public: cc.public_daycare_subsidy[orderKey] + extra,
+        quasi_public: cc.quasi_public_daycare_subsidy[orderKey] + extra
       };
       const monthlySub = map[mode] || map.self_care;
       const laborB = lookupBracket(sal, yr.labor_brackets);
-      const leaveMonthly = Math.round(laborB * cc.parental_leave_rate);
+      const leaveMonthly = Math.min(36640, Math.round(laborB * cc.parental_leave_rate));
       const dailyBenefit = Math.round((leaveMonthly / 30) * days);
 
       document.getElementById("res-cc-monthly").textContent = "NT$ " + fmt(monthlySub) + " /月";
@@ -183,7 +205,7 @@
       document.getElementById("res-cc-daily").textContent = "請 " + days + " 天可領 NT$ " + fmt(dailyBenefit);
     }
 
-    [orderEl, modeEl, salEl, monthsEl, daysEl].forEach(function (el) {
+    [orderEl, modeEl, incomeEl2, salEl, monthsEl, daysEl].filter(Boolean).forEach(function (el) {
       el.addEventListener("input", update);
       el.addEventListener("change", update);
     });
@@ -212,7 +234,7 @@
       const wan = Math.max(10, parseFloat(wanEl.value || "1000"));
       const principal = Math.round(wan * 10000);
       const years = Math.max(5, parseInt(yearsEl.value || "30", 10));
-      const rate = Math.max(0, parseFloat(rateEl.value || "2.275"));
+      const rate = Math.max(0, parseFloat(rateEl.value || "1.775"));
       const grace = Math.min(years - 1, Math.max(0, parseInt(graceEl.value || "0", 10)));
       const extra = Math.max(0, parseInt(extraEl.value || "0", 10));
 
