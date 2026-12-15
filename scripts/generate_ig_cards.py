@@ -175,7 +175,7 @@ def generate_all_ig_packs(dist_dir: Path = DIST_DIR) -> dict[str, Any]:
     # Pack 3: 房貸省息
     mg_rows = []
     for w in (800, 1000, 1200, 1500, 1800, 2000):
-        m30 = calculate_mortgage(loan_wan=w, years=30, annual_rate_pct=2.275, extra_monthly_pay=3000)
+        m30 = calculate_mortgage(loan_wan=w, years=30, annual_rate_pct=1.775, extra_monthly_pay=3000)
         mg_rows.append([f"{w:,} 萬房貸", f"${fmt_nt(m30['monthly_pay'])}/月", f"省息 ${fmt_nt(m30['interest_saved_by_extra'])}"])
 
     latest = updates_cfg["items"][0]
@@ -215,7 +215,7 @@ def generate_all_ig_packs(dist_dir: Path = DIST_DIR) -> dict[str, Any]:
                 "超多雙薪夫妻以為自己薪水超過門檻，結果白白少領一年 6～9 萬的租屋補助！🏠\n"
                 "2026 中央擴大租金補貼把所得標準放寬到「每人每月平均所得低於最低生活費 3.5 倍」：\n"
                 "👉 比如在新北市一家三口，全家合計月收低於 17.7 萬就能申請！\n\n"
-                "✨ 新婚 2 年內直接加碼 1.5 倍，生寶寶再往上疊加！而且完全「免房東同意」！\n\n"
+                "✨ 2026 年起登記結婚加碼 1.5 倍、2026 年起新生兒最高 3 倍（加碼擇高不疊加）！而且完全「免房東同意」！\n\n"
                 "👇 在底下留言【補助】兩個字，阿算自動私訊傳送「全台 22 縣市租金補貼 30 秒試算機」給你！\n"
                 f"（個人簡介也有傳送門：{base_url}/links/ ）\n\n"
                 "#租金補貼 #租屋補助 #新婚加碼 #育兒補貼 #雙薪家庭 #省錢日常 #算算日子 #租屋族"
@@ -244,7 +244,7 @@ def generate_all_ig_packs(dist_dir: Path = DIST_DIR) -> dict[str, Any]:
             ),
             "svgs": [
                 ("封面痛點卡", render_cover_svg("屋主減壓必存表", "房貸每月順手\n多還 3,000 元本金\n竟少繳幾十萬利息！", "30 年期實測算給你看，提早好幾年無債一身輕", handle)),
-                ("省息對照表", render_table_svg("30年期(2.275%) 每月多還3千省息表", ["貸款總額", "原本月付金", "多還3千總省息"], mg_rows, "越早開始定期定額多還本金，複利省息效果越驚人！")),
+                ("省息對照表", render_table_svg("30年期(青安3.0前3年1.775%) 每月多還3千省息表", ["貸款總額", "原本月付金", "多還3千總省息"], mg_rows, "越早開始定期定額多還本金，複利省息效果越驚人！")),
                 ("減壓攻略卡", render_tips_svg("小家庭房貸不踩雷 3 原則", [
                     ("月付金控制在家庭月收 1/3 內", "保留足夠現金流應付育兒與緊急醫療，千萬別把寬限期當成永久月付金！"),
                     ("高利信貸／卡債優先整合降息", "若有超過 5%~8% 的信貸或循環息，先比較低利轉貸方案立刻減壓。"),

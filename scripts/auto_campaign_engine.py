@@ -139,10 +139,10 @@ def build_topic_pool() -> list[dict[str, Any]]:
 
     # C. 熱門房貸總額 20/30/40 年期與提前還款省息卡 (30 題)
     for wan in range(600, 2100, 50):
-        m20 = calculate_mortgage(wan, 20, 2.275, 0, 0)
-        m30 = calculate_mortgage(wan, 30, 2.275, 0, 3000)
-        m40 = calculate_mortgage(wan, 40, 2.275, 0, 0)
-        g3 = calculate_mortgage(wan, 30, 2.275, 3, 0)
+        m20 = calculate_mortgage(wan, 20, 1.775, 0, 0)
+        m30 = calculate_mortgage(wan, 30, 1.775, 0, 3000)
+        m40 = calculate_mortgage(wan, 40, 1.775, 0, 0)
+        g3 = calculate_mortgage(wan, 30, 1.775, 3, 0)
         rows = [
             ["20 年期無寬限", f"${fmt_nt(m20['monthly_pay'])}/月", f"總息 ${fmt_nt(m20['total_interest'])}"],
             ["30 年期無寬限", f"${fmt_nt(m30['monthly_pay'])}/月", f"總息 ${fmt_nt(m30['total_interest'])}"],
@@ -155,7 +155,7 @@ def build_topic_pool() -> list[dict[str, Any]]:
             "title": f"房貸 {wan:,} 萬月繳多少？省息實測表",
             "tool_url": f"{LIVE_SITE}/mortgage/{wan}w/",
             "threads_text": (
-                f"想買房扛【{wan:,} 萬房貸】，每個月到底要繳多少錢？🏡（以 2.275% 實算）：\n\n"
+                f"想買房扛【{wan:,} 萬房貸】，每個月到底要繳多少錢？🏡（以青安3.0前3年 1.775% 實算，第7年起 2.275%）：\n\n"
                 f"・20 年期：月繳 NT${fmt_nt(m20['monthly_pay'])}\n"
                 f"・30 年期：月繳 NT${fmt_nt(m30['monthly_pay'])}（建議家庭月收 ≥ ${fmt_nt(m30['recommended_family_income'])}）\n"
                 f"・40 年期：月繳 NT${fmt_nt(m40['monthly_pay'])}\n\n"
@@ -176,7 +176,7 @@ def build_topic_pool() -> list[dict[str, Any]]:
                     ["2. 房貸預備金先停泊 3.5% 高利帳戶", "台新 Richart 30 萬內最高 3.5% 活儲（比房貸利率還高！）開戶再領 $300。"],
                     ["3. 跨行轉房貸用 20 次免手續費帳戶", "永豐大戶每月 20 次跨轉免費，開戶最高再拿 $200 推薦禮。"],
                 ]},
-                {"type": "cta", "kw": "房貸", "tool": "房貸 20/30/40 年期＆省息一鍵計算機", "bonus": "3.5% 房貸預備金高利帳戶領 $500+ 攻略", "handle": handle},
+                {"type": "cta", "kw": "房貸", "tool": "房貸 20/30/40 年期＆省息一鍵計算機", "bonus": "3.5% 房貸預備金高利帳戶領最高 $500 攻略", "handle": handle},
             ],
         })
 

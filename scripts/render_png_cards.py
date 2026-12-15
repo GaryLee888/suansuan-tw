@@ -40,7 +40,7 @@ def build_slides_spec() -> list[dict[str, Any]]:
 
     mg_rows = []
     for w in (800, 1000, 1200, 1500, 1800, 2000):
-        m30 = calculate_mortgage(loan_wan=w, years=30, annual_rate_pct=2.275, extra_monthly_pay=3000)
+        m30 = calculate_mortgage(loan_wan=w, years=30, annual_rate_pct=1.775, extra_monthly_pay=3000)
         mg_rows.append([f"{w:,} 萬房貸", f"${fmt_nt(m30['monthly_pay'])}/月", f"省息 ${fmt_nt(m30['interest_saved_by_extra'])}"])
 
     return [
@@ -74,7 +74,7 @@ def build_slides_spec() -> list[dict[str, Any]]:
             "pack_id": "mortgage-interest-saver",
             "slides": [
                 {"type": "cover", "tag": "屋主減壓必存表", "lines": ["房貸每月順手", "多還 3,000 元本金", "竟少繳幾十萬利息！"], "sub": "30 年期實測算給你看，提早好幾年無債一身輕", "handle": handle},
-                {"type": "table", "header": "30年期(2.275%) 每月多還3千省息表", "cols": ["貸款總額", "原本月付金", "多還3千總省息"], "rows": mg_rows, "note": "越早開始定期定額多還本金，複利省息效果越驚人！"},
+                {"type": "table", "header": "30年期(青安3.0前3年1.775%) 每月多還3千省息表", "cols": ["貸款總額", "原本月付金", "多還3千總省息"], "rows": mg_rows, "note": "越早開始定期定額多還本金，複利省息效果越驚人！"},
                 {"type": "tips", "title": "小家庭房貸不踩雷 3 原則", "bullets": [
                     ["1. 月付金控制在家庭月收 1/3 內", "保留現金流應付育兒與醫療，別把寬限期當永久月付金！"],
                     ["2. 高利信貸／卡債優先整合降息", "若有超過 6% 的信貸或循環息，先比較低利轉貸方案減壓。"],
