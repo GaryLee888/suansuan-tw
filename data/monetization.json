@@ -21,7 +21,7 @@
         {
           "rank": "TOP 1｜新戶領 $300＋最高 3.5% 高利首選",
           "name": "台新銀行 Richart 數位帳戶",
-          "highlight": "🎁 專屬好友用戶禮 NT$300｜新臺幣 30 萬內最高 3.5% 活儲｜每月跨轉跨提各 5 次免手續費",
+          "highlight": "🎁 專屬好友用戶禮 NT$300｜新臺幣 新戶 30 萬內最高 3.5% 活儲（優利子帳戶、有活動期限）｜每月跨轉跨提各 5 次免手續費",
           "fit_for": "全臺超過 4,000 台台新 ATM 無卡提款超方便！⚠️ 領 $300 必看：點右方按鈕「先完成綁定 → 再開戶 → 首次登入 Richart App」即可輕鬆領走 300 元！",
           "cta_text": "👉 點此綁定領 NT$300 開戶禮 →",
           "url": "https://richart.tw/TSDIB_RichartWeb/RC07/RC070100?sn=DFV7J&utm_source=richart&utm_medium=app&utm_campaign=richart_mgm_20230701"
@@ -55,7 +55,7 @@
         {
           "rank": "開戶先領 $300＋最高 3.5% 活儲",
           "name": "台新 Richart 數位帳戶（搭配溜狗卡/玫瑰卡超神）",
-          "highlight": "完成綁定開戶並首登 App 直接領 NT$300 用戶禮＋30 萬內最高 3.5% 優利",
+          "highlight": "新戶完成綁定開戶並首登 App 領 NT$300 用戶禮；3.5% 僅限新戶、30 萬內優利子帳戶且有活動期限，以銀行公告為準",
           "fit_for": "適合想一次搞定高利活存、無卡提款與台新卡帳單自動扣繳的上班族與小家庭。",
           "cta_text": "👉 先領 Richart NT$300 用戶禮 →",
           "url": "https://richart.tw/TSDIB_RichartWeb/RC07/RC070100?sn=DFV7J&utm_source=richart&utm_medium=app&utm_campaign=richart_mgm_20230701"
@@ -117,7 +117,7 @@
       "path": "/guides/loan-rates/",
       "badge": "房貸減壓＆預備金配置",
       "title": "阿算減壓指南｜房貸預備金 3.5% 停泊術＆新青安省息攻略",
-      "subtitle": "準備還房貸的週轉金別傻傻放 0.7% 活存！先放最高 3.5% 數位帳戶賺利差再領 $500+ 開戶禮。",
+      "subtitle": "準備還房貸的週轉金別傻傻放 0.7% 活存！先放最高 3.5% 數位帳戶賺利差再領 最高 $500 開戶禮。",
       "intro": "在等待交屋或存提前還款本金的期間，把資金停泊在高利數位帳戶不僅隨時可動用，開戶獎勵跟活儲利息還能直接幫你貼補水電管理費：",
       "items": [
         {
@@ -162,7 +162,7 @@
       },
       {
         "id": "all-3-banks-compare",
-        "badge": "三家疊加領 $500+ 攻略",
+        "badge": "三家疊加領 最高 $500 攻略",
         "title": "永豐大戶 DAWHO（最高領 $200＋20次免跨轉）＆王道銀行 O-Bank 完整評比",
         "description": "把薪資戶、房租帳單戶與緊急預備金分開存，不只每月省下所有跨行轉帳手續費，還能一次拿齊各家銀行新戶推薦現金禮！",
         "highlight": "台新 Richart・永豐 DAWHO・王道銀行 3 大神戶一次看",
@@ -177,7 +177,7 @@
         "id": "dawho-200-rent-transfer",
         "badge": "房租轉帳 0 手續費＋領 $200",
         "title": "永豐 DAWHO 大戶帳戶：每月 20 次跨轉提免費＋開戶最高領 NT$200！",
-        "description": "每個月匯房租給房東都被扣 15 元手續費嗎？用專屬連結申辦永豐 DAWHO 並首登 App，每月享 20 次跨行轉帳免手續費＋1.5% 高利活儲，最高再拿 $200 推薦禮！",
+        "description": "每個月匯房租給房東都被扣 15 元手續費嗎？用專屬連結申辦永豐 DAWHO 並首登 App，達大戶等級（月均財富 10 萬）每月享 20 次跨行轉帳免手續費＋1.5% 高利活儲；$200 推薦禮需首登領 100 元＋Debit 卡消費 10% 回饋最高 100 元兩任務！",
         "highlight": "🎁 最高領 NT$200 推薦禮｜一年再省數百元轉帳費",
         "cta_text": "👉 點此申辦 DAWHO 領最高 $200 →",
         "url": "https://applydawho.sinopac.com/OpenAccount/OpenAccount?utm_source=dawho&utm_medium=mgmweblink&utm_term=nonpaid&utm_content=2025MGM&utm_campaign=accountjpmgm20250915&openExternalBrowser=1&tko=KSB012G",
@@ -248,7 +248,7 @@
   "featured_bio_links": [
     {
       "emoji": "🎁",
-      "title": "【現領 $500+ 現金禮】台新 Richart($300)・永豐大戶($200)・王道開戶排行",
+      "title": "【現領 最高 $500 現金禮】台新 Richart($300)・永豐大戶($200)・王道開戶排行",
       "subtitle": "最高 3.5% 高利活儲＋跨轉免手續費！點專屬連結綁定開戶直接領錢",
       "url": "/guides/digital-banks/",
       "is_internal": true,

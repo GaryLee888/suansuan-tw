@@ -1,6 +1,18 @@
 {
-  "last_fetched": "2026-11-30T18:05:00+08:00",
+  "last_fetched": "2026-12-15T22:30:00+08:00",
   "items": [
+    {
+      "id": "rent-subsidy-2026-deadline-2027-preview",
+      "date": "2026-12-15",
+      "category": "租屋補助",
+      "title": "300億租金補貼115年度受理至12/31 17:00！2027新制門檻調高、同址戶數上限上路",
+      "summary": "115年度（2026）300億元中央擴大租金補貼受理至2026/12/31 17:00，還沒申請的租屋族把握最後兩週；所得以最近一年度綜所稅總額÷家庭人數÷12計算，並須符合無自有房屋、合法住宅等條件。116年度（2027）自1/1受理，所得門檻調高，並新增同一地址核定戶數上限（稅籍面積÷6.88㎡取整數），以國土署公告為準。",
+      "related_tool_url": "/tools/rent-subsidy/",
+      "related_tool_name": "租金補貼資格試算機",
+      "manychat_keyword": "補助",
+      "source_name": "內政部國土管理署公告整理",
+      "source_url": "https://www.nlma.gov.tw/"
+    },
     {
       "id": "cash-handout-20k-vs-10k-progress",
       "date": "2026-11-30",
@@ -12,18 +24,6 @@
       "manychat_keyword": "補助",
       "source_name": "立法院／行政院公開進度整理",
       "source_url": "https://www.ey.gov.tw/"
-    },
-    {
-      "id": "costco-black-friday-pxmart-711-deals",
-      "date": "2026-11-30",
-      "category": "生活省錢情報",
-      "title": "本週省錢必收！好市多黑五倒數至 12/6、7-11 美式買12送12、全聯 300 款買一送一",
-      "summary": "小家庭本週採買省錢重點：① 好市多黑五延長 14 天至 12/6 截止（每天 16:00 公布隔日特價，電視省 2.3 萬、幫寶適省 $320、濾水壺組省 $1,050）；② 7-ELEVEN APP 12/1~12/3 精品咖啡買 7 送 7、12/3 起特大美式買 12 送 12（一杯僅 30 元）；③ 萊爾富至 12/8 特濃咖啡買 1 送 1；④ 全聯火鍋季與週年慶逾 300 款日用品買一送一！",
-      "related_tool_url": "/guides/cashback-cards/",
-      "related_tool_name": "日常採買省錢帳戶＆回饋懶人包",
-      "manychat_keyword": "補助",
-      "source_name": "各大通路官方活動整理",
-      "source_url": "https://www.pxmart.com.tw/"
     },
     {
       "id": "mofa-lottery-5000-appliance-rebate",
@@ -42,7 +42,7 @@
       "date": "2026-11-28",
       "category": "薪資勞健保",
       "title": "2027 元旦起最低工資調升至 30,900 元！時薪 205 元，勞健保第一級同步調整",
-      "summary": "自 2027 年 1 月 1 日起每月最低工資由 29,500 元調高至 30,900 元。若您或家人投保在第一級距，雇主提撥的 6% 勞退金每月也會同步增加，可用站內薪資計算機切換 2026/2027 模式比對實領差異！",
+      "summary": "自 2027 年 1 月 1 日起每月最低工資由 29,500 元調高至 30,900 元，勞保費率同步由合計 12.5% 調為 13%。可用站內薪資計算機切換 2026/2027 模式比對實領差異（2027 健保級距依預告草案）！",
       "related_tool_url": "/tools/salary-calculator/",
       "related_tool_name": "2026-2027 薪資實領精算機",
       "manychat_keyword": "薪水",
