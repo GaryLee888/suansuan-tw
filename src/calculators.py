@@ -17,15 +17,18 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT_DIR / "data"
 
 PENSION_MAX_BRACKET = 150_000
-PENSION_BRACKETS = [
+PENSION_BRACKETS_2026 = [
     1500, 3000, 4500, 6000, 7500, 8700, 9900, 11100, 12540, 13500, 15840,
     16500, 17280, 17880, 19047, 20008, 21009, 22000, 23100, 24000, 25250,
-    26400, 27600, 28800, 30300, 31800, 33300, 34800, 36300, 38200, 40100,
-    42000, 43900, 45800, 48200, 50600, 53000, 55400, 57800, 60800, 63800,
-    66800, 69800, 72800, 76500, 80200, 83900, 87600, 92100, 96600, 101100,
-    105600, 110100, 115500, 120900, 126300, 131700, 137100, 142500, 147900,
-    150000,
+    26400, 27600, 28590, 29500, 30300, 31800, 33300, 34800, 36300, 38200,
+    40100, 42000, 43900, 45800, 48200, 50600, 53000, 55400, 57800, 60800,
+    63800, 66800, 69800, 72800, 76500, 80200, 83900, 87600, 92100, 96600,
+    101100, 105600, 110100, 115500, 120900, 126300, 131700, 137100, 142500,
+    147900, 150000,
 ]
+# 2027 版：第 26 級上限由 30,300 改為 30,900（最低工資調整連動）
+PENSION_BRACKETS_2027 = [30900 if b == 30300 else b for b in PENSION_BRACKETS_2026]
+PENSION_BRACKETS = PENSION_BRACKETS_2026
 
 
 def load_rules() -> dict[str, Any]:
@@ -62,9 +65,10 @@ def calculate_salary(
 
     labor_bracket = lookup_bracket(monthly_salary, yr["labor_brackets"])
     nhi_bracket = lookup_bracket(monthly_salary, yr["nhi_brackets"])
-    pension_bracket = lookup_bracket(max(monthly_salary, yr["min_monthly_wage"]), PENSION_BRACKETS)
+    pension_table = PENSION_BRACKETS_2027 if year_key == "2027" else PENSION_BRACKETS_2026
+    pension_bracket = lookup_bracket(max(monthly_salary, yr["min_monthly_wage"]), pension_table)
 
-    # 勞保自付額（依勞保局官方規定：普通事故 11.5% 與就業保險 1% 分別計算四捨五入後加總！）
+    # 勞保自付額（普通事故費率 2026 年 11.5%、2027 年起 12%，與就業保險 1% 分別計算四捨五入後加總）
     ord_rate = float(yr.get("labor_ordinary_rate", 0.115))
     emp_ins_rate = float(yr.get("employment_insurance_rate", 0.01))
     labor_ordinary_emp = round_tw(Decimal(str(labor_bracket)) * Decimal(str(ord_rate)) * Decimal(str(yr["labor_employee_share"])))
@@ -93,11 +97,11 @@ def calculate_salary(
     net_take_home = monthly_salary - total_deduction
 
     annual_voluntary_pension = voluntary_pension * 12
-    annual_tax_saved = round(annual_voluntary_pension * (marginal_tax_rate_pct / 100.0))
+    annual_tax_saved = round_tw(Decimal(str(annual_voluntary_pension)) * Decimal(str(marginal_tax_rate_pct)) / Decimal("100"))
     # 若自提 6% 的潛在節稅提示（方便比較）
-    max_voluntary_6pct_monthly = round(pension_bracket * 0.06)
-    potential_tax_saved_at_6pct = round(
-        max_voluntary_6pct_monthly * 12 * (marginal_tax_rate_pct / 100.0)
+    max_voluntary_6pct_monthly = round_tw(Decimal(str(pension_bracket)) * Decimal("0.06"))
+    potential_tax_saved_at_6pct = round_tw(
+        Decimal(str(max_voluntary_6pct_monthly * 12)) * Decimal(str(marginal_tax_rate_pct)) / Decimal("100")
     )
 
     return {
@@ -132,14 +136,28 @@ def calculate_salary(
 STATUS_LABELS = {
     "single_under_40": "單身青年（未滿 40 歲且無弱勢身分，加碼 1.2 倍）",
     "none": "一般家庭／40 歲以上單身（基本額度 1.0 倍）",
-    "newlywed_2yr": "新婚家庭（結婚 2 年內，婚育加碼 1.5 倍）",
-    "children_1": "育有未成年子女 1 人（加碼 1.4 倍）",
-    "children_2": "育有未成年子女 2 人（加碼 1.6 倍）",
-    "children_3_plus": "育有未成年子女 3 人以上（加碼 1.8 倍）",
-    "newlywed_with_1_child": "新婚＋育有幼兒 1 人（婚育疊加 1.9 倍）",
-    "newlywed_with_2_children": "新婚＋育有幼兒 2 人（婚育疊加 2.1 倍）",
-    "low_income_vulnerable": "低收入戶／中低收入戶（經濟弱勢加碼 1.4 倍）",
+    "newlywed_2026": "新婚家庭（2026 年起登記結婚、2 年內，加碼 1.5 倍）",
+    "newlywed_before_2026": "新婚家庭（2025 年底前登記結婚、2 年內，加碼 1.3 倍）",
+    "children_pre2026_1": "育有未成年子女 1 人（2026 年前出生，加碼 1.4 倍）",
+    "children_pre2026_2": "育有未成年子女 2 人（2026 年前出生，加碼 1.6 倍）",
+    "children_pre2026_3_plus": "育有未成年子女 3 人以上（2026 年前出生，加碼 1.8 倍）",
+    "newborn_2026_1": "育有 2026 年起出生新生兒 1 人（加碼 2.0 倍）",
+    "newborn_2026_2": "育有 2026 年起出生新生兒 2 人（加碼 2.5 倍）",
+    "newborn_2026_3_plus": "育有 2026 年起出生新生兒 3 人以上（加碼 3.0 倍）",
+    "low_income": "低收入戶（經濟弱勢加碼 1.4 倍）",
+    "mid_low_income": "中低收入戶（經濟弱勢加碼 1.4 倍）",
     "social_vulnerable": "身心障礙／原住民／65歲以上等社會弱勢（加碼 1.2 倍）",
+}
+# 舊版身分代碼相容對照（加碼擇高、不疊加；舊「新婚＋幼兒」以新生兒級距為準）
+STATUS_ALIASES = {
+    "newlywed_2yr": "newlywed_2026",
+    "children_1": "children_pre2026_1",
+    "children_2": "children_pre2026_2",
+    "children_3_plus": "children_pre2026_3_plus",
+    "newlywed_with_1_child": "newborn_2026_1",
+    "newlywed_with_2_children": "newborn_2026_2",
+    "newlywed_with_3_plus_children": "newborn_2026_3_plus",
+    "low_income_vulnerable": "low_income",
 }
 
 
@@ -150,64 +168,76 @@ def calculate_rent_subsidy(
     status_key: str = "single_under_40",
     actual_rent: int = 12000,
     is_legal_housing: bool = True,
+    district_group: int = 0,
     rules: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """計算 300 億中央擴大租金補貼資格、分級額度與新婚育兒加碼實領金額。"""
+    """計算 300 億中央擴大租金補貼資格、分級額度與婚育加碼（加碼擇高、不疊加）。
+
+    所得基準：最近一年度綜合所得稅各類所得總額 ÷ 家庭人數 ÷ 12，非當月薪資。
+    四都（新北／臺中／臺南／高雄）依行政區分組，district_group 0=核心區、1=非核心區。
+    """
     rules = rules or load_rules()
     rent_cfg = rules["rent_subsidy"]
     counties = {c["slug"]: c for c in rent_cfg["counties"]}
     county = counties.get(county_slug, rent_cfg["counties"][0])
+    status_key = STATUS_ALIASES.get(status_key, status_key)
 
     household_members = max(int(household_members), 1)
     household_monthly_income = max(int(household_monthly_income), 0)
     actual_rent = max(int(actual_rent), 0)
 
+    groups = county.get("district_groups") or []
+    group = groups[min(max(int(district_group), 0), len(groups) - 1)] if groups else None
+    tier_amounts = group or county
+    district_label = group["label"] if group else "全縣市適用"
+
     per_person_income = round_tw(household_monthly_income / household_members)
     wedding_child_set = set(rent_cfg.get("wedding_child_statuses", []))
     is_wedding_or_child = status_key in wedding_child_set
-    # 官方規定：新婚與育兒家庭適用最低生活費 3.5 倍放寬門檻；一般單身或無子女非新婚適用 3 倍門檻
     income_limit = int(
         county["income_limit_per_person"]
         if is_wedding_or_child
         else county.get("income_limit_3x", county["income_limit_per_person"])
     )
     income_eligible = per_person_income < income_limit
-    eligible = income_eligible and is_legal_housing
+    rent_cap = int(county.get("rent_cap", 39000))
+    rent_within_cap = actual_rent <= rent_cap
+    eligible = income_eligible and is_legal_housing and rent_within_cap
 
     multipliers = rent_cfg["multipliers"]
     if status_key not in multipliers:
         status_key = "none"
     multiplier = float(multipliers[status_key])
 
-    # 判定適用級距：
-    # 第 1 級：家庭成員 2 人以上且具低收入戶身分，或家庭成員 3 人以上且具中低收入戶/育有3名以上未成年子女
-    # 第 3 級：家庭成員 1 人、未滿 40 歲且未具經濟或社會弱勢身分
-    # 第 2 級：非屬第 1 級及第 3 級者（一般已婚夫妻、育兒小家庭、40歲以上單身等）
-    if status_key == "low_income_vulnerable" and household_members >= 2:
+    # 級距判定（官方附表四）：
+    # 第 1 級：家庭 2 人以上且含低收入戶，或家庭 3 人以上且含中低收入戶（與子女人數無關）
+    # 第 3 級：家庭 1 人、未滿 40 歲且無經濟／社會弱勢身分
+    # 第 2 級：非屬第 1、3 級者
+    if (status_key == "low_income" and household_members >= 2) or (
+        status_key == "mid_low_income" and household_members >= 3
+    ):
         tier_used = 1
-        base_subsidy = int(county["tier1"])
-    elif status_key in ("children_3_plus", "newlywed_with_3_plus_children") and household_members >= 4:
-        tier_used = 1
-        base_subsidy = int(county["tier1"])
     elif status_key == "single_under_40" and household_members == 1:
         tier_used = 3
-        base_subsidy = int(county["tier3"])
     else:
         tier_used = 2
-        base_subsidy = int(county["tier2"])
+    base_subsidy = int(tier_amounts[f"tier{tier_used}"])
 
-    raw_subsidy = round(base_subsidy * multiplier)
+    raw_subsidy = round_tw(Decimal(str(base_subsidy)) * Decimal(str(multiplier)))
     monthly_subsidy = min(raw_subsidy, actual_rent) if eligible else 0
 
     return {
         "county_slug": county["slug"],
         "county_name": county["name"],
         "region": county["region"],
+        "district_label": district_label,
         "household_members": household_members,
         "household_monthly_income": household_monthly_income,
         "per_person_income": per_person_income,
         "income_limit": income_limit,
         "income_eligible": income_eligible,
+        "rent_cap": rent_cap,
+        "rent_within_cap": rent_within_cap,
         "is_legal_housing": is_legal_housing,
         "eligible": eligible,
         "status_key": status_key,
@@ -232,7 +262,7 @@ def calculate_childcare(
     flexible_days: int = 10,
     rules: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """計算 0-6 歲育兒津貼、公托／準公共托育補助，以及育嬰留停（含 2026 以日彈性請假新制）津貼。"""
+    """計算育兒津貼（0 至未滿 6 歲）、托育補助（未滿 2 歲，延至未滿 3 歲）與育嬰留停津貼（前 6 個月平均投保薪資 8 成、最高 36,640 元）。"""
     rules = rules or load_rules()
     cc = rules["childcare"]
     salary_yr = rules["salary_rules"]["2026"]
@@ -252,11 +282,11 @@ def calculate_childcare(
     selected_label, selected_monthly = mode_map.get(care_mode, mode_map["self_care"])
 
     labor_bracket = lookup_bracket(max(int(parent_salary), 0), salary_yr["labor_brackets"])
-    parental_leave_monthly = round(labor_bracket * float(cc["parental_leave_rate"]))
-    leave_months = max(0, min(int(leave_months), 12))
-    flexible_days = max(0, min(int(flexible_days), 60))
+    parental_leave_monthly = min(round_tw(Decimal(str(labor_bracket)) * Decimal(str(cc["parental_leave_rate"]))), 36640)
+    leave_months = max(0, min(int(leave_months), 6))  # 每人每一子女津貼最長 6 個月
+    flexible_days = max(0, min(int(flexible_days), 30))  # 以日申請合併上限 30 日，屬同一津貼額度不另加
 
-    daily_leave_benefit = round((parental_leave_monthly / 30.0) * flexible_days)
+    daily_leave_benefit = round_tw(Decimal(str(parental_leave_monthly)) / Decimal("30") * Decimal(str(flexible_days)))
 
     return {
         "birth_order": int(birth_order),
@@ -293,7 +323,7 @@ def _amortized_monthly_payment(principal: float, annual_rate_pct: float, months:
 def calculate_mortgage(
     loan_wan: float = 1000.0,
     years: int = 30,
-    annual_rate_pct: float = 2.275,
+    annual_rate_pct: float = 1.775,  # 青安 3.0 前 3 年補貼後利率；第 7 年起 2.275%
     grace_years: int = 0,
     extra_monthly_pay: int = 0,
 ) -> dict[str, Any]:

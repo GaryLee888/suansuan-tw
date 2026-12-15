@@ -256,13 +256,13 @@ class SiteRenderer:
       <label for="sal-year">適用法規年度</label>
       <select id="sal-year" class="form-control">
         <option value="2026" selected>2026 現行標準（最低工資 29,500 元）</option>
-        <option value="2027">2027 元旦新制（最低工資 30,900 元）</option>
+        <option value="2027">2027 元旦新制（最低工資 30,900 元・勞保費率合計 13%）</option>
       </select>
     </div>
     <div class="form-group">
       <label for="sal-amount"><span>每月約定薪資（月薪 NT$）</span></label>
-      <input type="number" id="sal-amount" class="form-control" value="{preset_salary}" min="20000" max="320000" step="500">
-      <input type="range" id="sal-range" value="{min(max(preset_salary, 29500), 150000)}" min="29500" max="150000" step="500">
+      <input type="number" id="sal-amount" class="form-control" value="{preset_salary}" min="29500" max="320000" step="500">
+      <input type="range" id="sal-range" value="{min(max(preset_salary, 29500), 320000)}" min="29500" max="320000" step="500">
     </div>
     <div class="form-group">
       <label for="sal-dep">依附健保眷屬人數（配偶／父母／子女）</label>
@@ -275,7 +275,7 @@ class SiteRenderer:
     </div>
     <div class="form-group">
       <label for="sal-pen"><span>勞退自願提繳比例（節稅神器）</span><span id="sal-pen-label" style="color:var(--primary);">0%</span></label>
-      <input type="range" id="sal-pen" value="0" min="0" max="6" step="1">
+      <input type="range" id="sal-pen" value="0" min="0" max="6" step="0.5">
     </div>
     <div class="form-group" style="margin-bottom:0;">
       <label for="sal-tax">預估綜所稅邊際稅率（計算勞退自提省稅用）</label>
@@ -283,13 +283,14 @@ class SiteRenderer:
         <option value="5" selected>5%（一般小資與雙薪育兒家庭最常見）</option>
         <option value="12">12%（中高薪雙薪家庭）</option>
         <option value="20">20%（高薪主管／科技業）</option>
-        <option value="30">30% 以上</option>
+        <option value="30">30%</option>
+        <option value="40">40%（最高級距）</option>
       </select>
     </div>
   </div>
   <div class="result-panel">
     <div class="result-highlight">
-      <div class="label">扣除勞健保與自提後・每月實際入帳</div>
+      <div class="label">扣除勞健保與自提後・每月入帳（未含所得稅預扣與補充保費）</div>
       <div class="big-num" id="res-sal-net">NT$ --</div>
       <div class="label" id="res-sal-annual">年實領約 NT$ --</div>
     </div>
@@ -297,7 +298,7 @@ class SiteRenderer:
     <div class="stat-row"><span>健保自付額（本人＋眷屬）</span><span class="stat-val" id="res-sal-nhi">--</span></div>
     <div class="stat-row"><span>勞退個人自願提繳</span><span class="stat-val" id="res-sal-volpen">--</span></div>
     <div class="stat-row"><span>🎁 雇主依法額外幫你存 6% 勞退</span><span class="stat-val" style="color:var(--primary);" id="res-sal-emppen">--</span></div>
-    <div class="stat-row"><span>💰 勞退自提每年直接省下綜所稅</span><span class="stat-val" style="color:var(--amber);" id="res-sal-taxsaved">--</span></div>
+    <div class="stat-row"><span>💰 勞退自提每年預估省下綜所稅（約）</span><span class="stat-val" style="color:var(--amber);" id="res-sal-taxsaved">--</span></div>
   </div>
 </div>"""
 
@@ -305,7 +306,7 @@ class SiteRenderer:
         options = []
         for c in self.rules_cfg["rent_subsidy"]["counties"]:
             sel = " selected" if c["slug"] == preset_county else ""
-            options.append(f'<option value="{esc(c["slug"])}"{sel}>{esc(c["name"])}（每人月均門檻 ${fmt_nt(c["income_limit_per_person"])}）</option>')
+            options.append(f'<option value="{esc(c["slug"])}"{sel}>{esc(c["name"])}（一般3倍 ${fmt_nt(c["income_limit_3x"])}／婚育3.5倍 ${fmt_nt(c["income_limit_per_person"])}）</option>')
 
         return f"""
 <div class="calc-wrapper" id="rent-calc-app">
@@ -316,25 +317,33 @@ class SiteRenderer:
       <select id="rent-county" class="form-control">{''.join(options)}</select>
     </div>
     <div class="form-group">
-      <label for="rent-status">申請人家庭與婚育加碼身分</label>
+      <label for="rent-district">租屋行政區分組（新北／臺中／臺南／高雄分核心與非核心區）</label>
+      <select id="rent-district" class="form-control"><option value="0">核心區</option></select>
+    </div>
+    <div class="form-group">
+      <label for="rent-status">申請人家庭與婚育加碼身分（多重身分加碼擇高、不疊加）</label>
       <select id="rent-status" class="form-control">
         <option value="single_under_40">單身青年（未滿 40 歲・加碼 1.2 倍）</option>
-        <option value="newlywed_2yr" selected>新婚家庭（結婚 2 年內・加碼 1.5 倍）</option>
-        <option value="children_1">育有未成年子女 1 人（加碼 1.4 倍）</option>
-        <option value="children_2">育有未成年子女 2 人（加碼 1.6 倍）</option>
-        <option value="children_3_plus">育有未成年子女 3 人以上（加碼 1.8 倍）</option>
-        <option value="newlywed_with_1_child">新婚＋育有幼兒 1 人（婚育疊加 1.9 倍）</option>
-        <option value="newlywed_with_2_children">新婚＋育有幼兒 2 人（婚育疊加 2.1 倍）</option>
-        <option value="low_income_vulnerable">低收入戶／中低收入戶（加碼 1.4 倍）</option>
+        <option value="newlywed_2026" selected>新婚家庭（2026 年起登記結婚・加碼 1.5 倍）</option>
+        <option value="newlywed_before_2026">新婚家庭（2025 年底前登記・加碼 1.3 倍）</option>
+        <option value="children_pre2026_1">育有未成年子女 1 人（2026 年前出生・1.4 倍）</option>
+        <option value="children_pre2026_2">育有未成年子女 2 人（2026 年前出生・1.6 倍）</option>
+        <option value="children_pre2026_3_plus">育有未成年子女 3 人以上（2026 年前出生・1.8 倍）</option>
+        <option value="newborn_2026_1">育有 2026 年起出生新生兒 1 人（2.0 倍）</option>
+        <option value="newborn_2026_2">育有 2026 年起出生新生兒 2 人（2.5 倍）</option>
+        <option value="newborn_2026_3_plus">育有 2026 年起出生新生兒 3 人以上（3.0 倍）</option>
+        <option value="low_income">低收入戶（加碼 1.4 倍）</option>
+        <option value="mid_low_income">中低收入戶（加碼 1.4 倍）</option>
+        <option value="social_vulnerable">社會弱勢（身心障礙／原住民／65歲以上・1.2 倍）</option>
         <option value="none">一般已婚家庭／40 歲以上單身（1.0 倍）</option>
       </select>
     </div>
     <div class="form-group">
-      <label for="rent-members">家庭成員人數（申請人＋配偶＋未成年子女）</label>
+      <label for="rent-members">家庭成員人數（申請人＋配偶＋未成年子女含胎兒＋受監護人）</label>
       <input type="number" id="rent-members" class="form-control" value="2" min="1" max="10">
     </div>
     <div class="form-group">
-      <label for="rent-income">家庭成員「合計」每月總收入（NT$）</label>
+      <label for="rent-income">家庭每人每月平均所得（最近一年度綜所稅所得總額÷家庭人數÷12，再乘回人數填入；NT$）</label>
       <input type="number" id="rent-income" class="form-control" value="85000" min="0" max="400000" step="1000">
     </div>
     <div class="form-group" style="margin-bottom:0;">
@@ -352,7 +361,7 @@ class SiteRenderer:
     <div class="stat-row"><span>身分加碼倍數</span><span class="stat-val" style="color:var(--amber);" id="res-rent-mult">--</span></div>
     <div class="stat-row"><span>折抵補貼後・實際自付房租</span><span class="stat-val" style="color:var(--primary);" id="res-rent-net">--</span></div>
     <p style="font-size:0.83rem;color:var(--text-muted);margin:14px 0 0;">
-      📌 貼心提醒：2026 規定租賃房屋須為合法住宅（具房屋稅籍／非頂加違建），線上申請免房東同意！
+      📌 資格但書：須年滿 18 歲、國內設有戶籍、家庭成員均無自有房屋、未接受其他住宅協助、出租人非家庭成員或直系親屬，且租賃房屋須為合法住宅（具房屋稅籍＋已保存登記或合法證明＋住家用稅率或用途含住／農舍／套房／公寓／宿舍）。115 年度受理至 2026/12/31 17:00；2027 年新制所得門檻調高並新增同一地址核定戶數上限。線上申請免房東同意。
     </p>
   </div>
 </div>"""
@@ -371,7 +380,7 @@ class SiteRenderer:
       </select>
     </div>
     <div class="form-group">
-      <label for="cc-mode">0～未滿 6 歲照顧與送托方式</label>
+      <label for="cc-mode">照顧與送托方式（育兒津貼 0～未滿 6 歲；托育補助未滿 2 歲、延至未滿 3 歲）</label>
       <select id="cc-mode" class="form-control">
         <option value="self_care">自己帶／阿公阿嬤帶／一般私托（領育兒津貼）</option>
         <option value="public">公設民營托嬰中心／公共托育家園</option>
@@ -379,16 +388,24 @@ class SiteRenderer:
       </select>
     </div>
     <div class="form-group">
-      <label for="cc-salary">請假父或母之月薪（計算 8 成育嬰留停津貼）</label>
+      <label for="cc-income-status">家庭身分（托育補助弱勢加發）</label>
+      <select id="cc-income-status" class="form-control">
+        <option value="none" selected>一般戶</option>
+        <option value="mid_low">中低收入戶（托育補助每月加發 2,000 元）</option>
+        <option value="low">低收入戶／弱勢家庭（托育補助每月加發 4,000 元）</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="cc-salary">請假父或母月薪（估算育嬰留停津貼：前 6 個月平均投保薪資 8 成，最高 36,640 元）</label>
       <input type="number" id="cc-salary" class="form-control" value="44000" min="29500" max="150000" step="1000">
     </div>
     <div class="form-group">
       <label for="cc-months">預計整月育嬰留停月數（父母各最長 6 個月）</label>
-      <input type="number" id="cc-months" class="form-control" value="6" min="1" max="12">
+      <input type="number" id="cc-months" class="form-control" value="6" min="0" max="6">
     </div>
     <div class="form-group" style="margin-bottom:0;">
-      <label for="cc-days">🆕 2026 新制「以日申請」彈性育嬰留停天數（上限 30 日/人）</label>
-      <input type="number" id="cc-days" class="form-control" value="10" min="1" max="60">
+      <label for="cc-days">🆕 2026 新制「以日申請」彈性育嬰留停天數（上限 30 日/人，屬同一津貼額度、與整月不另行疊加）</label>
+      <input type="number" id="cc-days" class="form-control" value="10" min="0" max="30">
     </div>
   </div>
   <div class="result-panel">
@@ -397,10 +414,11 @@ class SiteRenderer:
       <div class="big-num" id="res-cc-monthly">NT$ -- /月</div>
       <div class="label" id="res-cc-annual">每年領取 NT$ --</div>
     </div>
-    <div class="stat-row"><span>整月育嬰留停津貼（投保薪資 80%）</span><span class="stat-val" id="res-cc-leave-m">--</span></div>
+    <div class="stat-row"><span>整月育嬰留停津貼（前6個月平均投保薪資 80%，最高 36,640；需就保年資滿1年、子女未滿3歲）</span><span class="stat-val" id="res-cc-leave-m">--</span></div>
     <div class="stat-row"><span>🆕 2026「以日請假」彈性津貼試算</span><span class="stat-val" style="color:var(--amber);" id="res-cc-daily">--</span></div>
     <div class="stat-row"><span>自己帶育兒津貼對照</span><span class="stat-val">第1胎 $5,000 / 第2胎 $6,000 / 第3胎 $7,000</span></div>
-    <div class="stat-row"><span>準公共保母／托嬰補助對照</span><span class="stat-val">第1胎 $13,000 / 第2胎 $14,000 / 第3胎 $15,000</span></div>
+    <div class="stat-row"><span>生育給付（2026 起）</span><span class="stat-val">每胎合計 10 萬元；產假 8 週・陪產檢及陪產假 7 日・產檢假 7 日</span></div>
+    <div class="stat-row"><span>準公共保母／托嬰補助對照（一般戶）</span><span class="stat-val">第1胎 $13,000 / 第2胎 $14,000 / 第3胎 $15,000</span></div>
   </div>
 </div>"""
 
@@ -422,8 +440,8 @@ class SiteRenderer:
       </select>
     </div>
     <div class="form-group">
-      <label for="mg-rate">房貸年利率（%）</label>
-      <input type="number" id="mg-rate" class="form-control" value="2.275" min="1.0" max="8.0" step="0.025">
+      <label for="mg-rate">房貸年利率（%）— 青安3.0前3年補貼後 1.775%，第4-6年 1.9/2.025/2.15%，第7年起 2.275%（機動）</label>
+      <input type="number" id="mg-rate" class="form-control" value="1.775" min="1.0" max="8.0" step="0.025">
     </div>
     <div class="form-group">
       <label for="mg-grace">只繳息不還本「寬限期」年數</label>
@@ -446,6 +464,7 @@ class SiteRenderer:
       <div class="label" id="res-mg-income">建議家庭月收 ≥ NT$ --</div>
     </div>
     <div class="stat-row"><span>整筆貸款期間總利息支出</span><span class="stat-val" id="res-mg-interest">--</span></div>
+    <p style="font-size:0.83rem;color:var(--text-muted);margin:14px 0 0;">📌 青安3.0額度：一般最高 1,000 萬、新婚 1,200 萬、育兒 1,500 萬，另有未滿 50 歲、年所得 200 萬以下、房價上限等門檻。提前還款模擬假設：寬限期內多還不計入、利率全程不變；實際可能有綁約提前清償違約金，請先確認合約。</p>
     <div class="stat-row"><span>✨ 每月多還本金幫你省下的利息</span><span class="stat-val" style="color:var(--primary);" id="res-mg-saved">--</span></div>
   </div>
 </div>"""
@@ -520,9 +539,9 @@ class SiteRenderer:
       </a>
       <a href="{self.url('/tools/rent-subsidy/')}" class="card tool-card">
         <div>
-          <span class="badge-green">新婚 1.5 倍・育兒疊加</span>
+          <span class="badge-green">婚育加碼擇高・最高 3 倍</span>
           <h3 style="margin:10px 0 8px;color:var(--primary-dark);">🏠 300 億中央擴大租金補貼資格試算機</h3>
-          <p style="color:var(--text-muted);font-size:0.93rem;">收錄全台 22 縣市最新 3.5 倍所得門檻與分級表！免房東同意，雙薪與育兒小家庭 30 秒確認每月可領多少補助。</p>
+          <p style="color:var(--text-muted);font-size:0.93rem;">收錄全台 22 縣市一般 3 倍／婚育 3.5 倍所得門檻與分級表！免房東同意，雙薪與育兒小家庭 30 秒確認每月可領多少補助。</p>
         </div>
         <span style="font-weight:700;color:var(--primary);">檢查縣市補助金額 →</span>
       </a>
@@ -530,7 +549,7 @@ class SiteRenderer:
         <div>
           <span class="badge-green">支援以日請假新制</span>
           <h3 style="margin:10px 0 8px;color:var(--primary-dark);">👶 0-6 歲育兒津貼・托育補助・育嬰留停試算</h3>
-          <p style="color:var(--text-muted);font-size:0.93rem;">一次比對自己帶（5,000~7,000）、公托與準公共保母（最高 15,000）補助，以及 2026 單日彈性育嬰留停 8 成薪津貼。</p>
+          <p style="color:var(--text-muted);font-size:0.93rem;">一次比對自己帶（5,000~7,000）、公托與準公共保母（一般戶最高 15,000，弱勢另有加發）補助，以及 2026 單日彈性育嬰留停 8 成薪津貼。</p>
         </div>
         <span style="font-weight:700;color:var(--primary);">試算育兒補助 →</span>
       </a>
@@ -584,10 +603,10 @@ class SiteRenderer:
             "rent": {
                 "path": "/tools/rent-subsidy/",
                 "title": "2026 租金補貼試算機｜300 億擴大租屋補助・全台 22 縣市門檻與新婚育兒加碼",
-                "desc": "30 秒試算你能領多少租屋補助！內建全台 22 縣市最新 3.5 倍所得門檻、單身 1.2 倍、新婚 1.5 倍與育兒疊加倍數。",
+                "desc": "30 秒試算你能領多少租屋補助！內建全台 22 縣市最新 3.5 倍所得門檻、單身 1.2 倍、新婚最高 1.5 倍與新生兒最高 3 倍加碼（擇高不疊加）。",
                 "h1": "🏠 2026 全台 22 縣市租金補貼＆新婚育兒加碼試算機",
                 "widget": self.widget_rent_calc("new-taipei"),
-                "tip": "雙薪夫妻跟育兒家庭千萬別自己放棄資格！把家庭總月收除以家庭人數後，只要低於該縣市門檻就能線上申請，完全不用房東同意。",
+                "tip": "雙薪夫妻跟育兒家庭千萬別自己放棄資格！把家庭總月收除以家庭人數後，所得以最近一年度綜所稅總額除以家庭人數除以 12 計算，低於門檻只是第一關，還須符合無自有房屋、合法住宅等條件；申請不用房東同意。115 年度受理至 2026/12/31 17:00。",
                 "kw": "補助",
                 "chips": [
                     (f"{p['county']['name']}租金補貼", p["url"])
@@ -614,7 +633,7 @@ class SiteRenderer:
                     },
                     {
                         "q": "父母請育嬰留職停薪期間，還可以繼續領育兒津貼或托育補助嗎？",
-                        "a": "育兒津貼在育嬰留停期間「可以同時繼續領取」！至於托育補助則須視實際送托狀況與各縣市規定辦理。",
+                        "a": "育兒津貼在育嬰留停期間「可以同時繼續領取」！托育補助自 2024 年起已取消不得與育嬰留停津貼同時領取的限制，符合送托條件（未滿 2 歲、延至未滿 3 歲）者可併領；但同一兒童育兒津貼與托育補助仍二擇一。",
                     },
                 ],
             },
@@ -690,7 +709,7 @@ class SiteRenderer:
         <tr><td>對應勞保投保級距（自付額）</td><td>{fmt_nt(r26['labor_bracket'])}（扣 NT$ {fmt_nt(r26['labor_employee_fee'])}）</td><td>{fmt_nt(r27['labor_bracket'])}（扣 NT$ {fmt_nt(r27['labor_employee_fee'])}）</td></tr>
         <tr><td>對應健保投保級距（單身自付額）</td><td>{fmt_nt(r26['nhi_bracket'])}（扣 NT$ {fmt_nt(r26['nhi_employee_fee'])}）</td><td>{fmt_nt(r27['nhi_bracket'])}（扣 NT$ {fmt_nt(r27['nhi_employee_fee'])}）</td></tr>
         <tr><td>雇主依法額外提撥 6% 勞退金</td><td>+ NT$ {fmt_nt(r26['employer_pension'])} /月</td><td>+ NT$ {fmt_nt(r27['employer_pension'])} /月</td></tr>
-        <tr><td><strong>每月實際入帳薪資（單身未自提）</strong></td><td><strong style="color:var(--primary);">NT$ {fmt_nt(r26['net_take_home'])}</strong></td><td><strong style="color:var(--primary);">NT$ {fmt_nt(r27['net_take_home'])}</strong></td></tr>
+        <tr><td><strong>每月入帳薪資（單身未自提・未含所得稅預扣）</strong></td><td><strong style="color:var(--primary);">NT$ {fmt_nt(r26['net_take_home'])}</strong></td><td><strong style="color:var(--primary);">NT$ {fmt_nt(r27['net_take_home'])}</strong></td></tr>
       </tbody>
     </table>
   </div>
@@ -753,7 +772,7 @@ class SiteRenderer:
       <thead>
         <tr>
           <th>貸款年限</th>
-          <th>優惠利率 {page['youth_rate']}% 月繳</th>
+          <th>青安3.0前3年利率 {page['youth_rate']}% 月繳</th>
           <th>一般利率 {page['bank_rate']}% 月繳</th>
           <th>升息壓力測試 2.75% 月繳</th>
         </tr>
