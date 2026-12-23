@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://garylee888.github.io/suansuan-tw/sitemap.xml
