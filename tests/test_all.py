@@ -62,6 +62,12 @@ class CalculatorAccuracyTests(unittest.TestCase):
         r2 = calculate_rent_subsidy("taipei", 5, 150000, "newborn_2026_1", 25000,
                                     minor_children=3, newborn_children=1)
         self.assertEqual(r2["multiplier"], 3.0)
+        # 逾 3 名子女：非新生兒類 4 人 1.8+0.2=2.0 倍；有新生兒 4 人 3.0+0.5=3.5 倍
+        r3 = calculate_rent_subsidy("taipei", 6, 200000, "children_pre2026_3_plus", 30000, minor_children=4)
+        self.assertEqual(r3["multiplier"], 2.0)
+        r4 = calculate_rent_subsidy("taipei", 6, 200000, "newborn_2026_3_plus", 30000,
+                                    minor_children=4, newborn_children=1)
+        self.assertEqual(r4["multiplier"], 3.5)
 
     def test_rent_subsidy_eligibility_and_multipliers(self) -> None:
         # 台北未滿 40 歲單身：第3級 3,000 × 1.2 = 3,600

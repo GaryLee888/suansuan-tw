@@ -134,7 +134,10 @@
       const rentCap = county.rent_cap || 39000;
       const rentWithinCap = actualRent <= rentCap;
       const eligible = perPerson < applicableLimit && rentWithinCap;
-      const mult = Math.max(cfg.multipliers[statusKey] || 1.0, cfg.multipliers[vulnerable] || 1.0);
+      let statusMult = cfg.multipliers[statusKey] || 1.0;
+      if (minorChildren > 3 && statusKey.indexOf("children_pre2026") === 0) statusMult = 1.8 + 0.2 * (minorChildren - 3);
+      if (newbornChildren > 0 && Math.max(minorChildren, newbornChildren) > 3) statusMult = 3.0 + 0.5 * (Math.max(minorChildren, newbornChildren) - 3);
+      const mult = Math.round(Math.max(statusMult, cfg.multipliers[vulnerable] || 1.0) * 100) / 100;
 
       const groups = county.district_groups || [];
       const group = groups.length ? groups[Math.min(groups.length - 1, Math.max(0, parseInt((districtEl && districtEl.value) || "0", 10)))] : county;

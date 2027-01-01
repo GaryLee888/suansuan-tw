@@ -239,7 +239,7 @@ class SiteRenderer:
     <strong style="color:var(--primary-dark);">阿算精算筆記：</strong>
     <span>{esc(tip_text)}</span>
     <div style="margin-top:8px;font-size:0.86rem;color:var(--text-muted);">
-      📲 追蹤阿算 IG <a href="{esc(ig_url)}" target="_blank" rel="noopener"><strong>{esc(ig_handle)}</strong></a>，在最新貼文留言「<strong>{esc(manychat_keyword)}</strong>」可自動私訊領取最新懶人包！
+      📲 追蹤阿算 IG <a href="{esc(ig_url)}" target="_blank" rel="noopener"><strong>{esc(ig_handle)}</strong></a>，在最新貼文留言「<strong>{esc(manychat_keyword)}</strong>」索取最新懶人包（私訊由阿算帳號發送，實際回覆時間依平台狀況）！
       <button type="button" class="btn-outline" style="margin-left:8px;padding:4px 10px;font-size:0.8rem;" data-copy-share>📤 複製結果傳給另一半</button>
     </div>
   </div>
@@ -324,8 +324,8 @@ class SiteRenderer:
       <label for="rent-status">申請人家庭與婚育加碼身分（多重身分加碼擇高、不疊加）</label>
       <select id="rent-status" class="form-control">
         <option value="single_under_40">單身青年（未滿 40 歲・加碼 1.2 倍）</option>
-        <option value="newlywed_2026" selected>新婚家庭（2026 年起登記結婚・加碼 1.5 倍）</option>
-        <option value="newlywed_before_2026">新婚家庭（2025 年底前登記・加碼 1.3 倍）</option>
+        <option value="newlywed_2026" selected>新婚家庭（審查基準日前 2 年內結婚、2026 年起登記・加碼 1.5 倍）</option>
+        <option value="newlywed_before_2026">新婚家庭（審查基準日前 2 年內結婚、2025 年底前登記・加碼 1.3 倍，逾 2 年不適用）</option>
         <option value="children_pre2026_1">育有未成年子女 1 人（2026 年前出生・1.4 倍）</option>
         <option value="children_pre2026_2">育有未成年子女 2 人（2026 年前出生・1.6 倍）</option>
         <option value="children_pre2026_3_plus">育有未成年子女 3 人以上（2026 年前出生・1.8 倍）</option>
@@ -343,7 +343,7 @@ class SiteRenderer:
       <input type="number" id="rent-members" class="form-control" value="2" min="1" max="10">
     </div>
     <div class="form-group">
-      <label for="rent-income">家庭每人每月平均所得（最近一年度綜所稅所得總額÷家庭人數÷12，再乘回人數填入；NT$）</label>
+      <label for="rent-income">家庭每月總所得（採計年度綜所稅各類所得總額÷12；系統再除以家庭人數算每人月均，勿填每人金額；NT$）</label>
       <input type="number" id="rent-income" class="form-control" value="85000" min="0" max="400000" step="1000">
     </div>
     <div class="form-group">
@@ -378,7 +378,7 @@ class SiteRenderer:
     <div class="stat-row"><span>身分加碼倍數</span><span class="stat-val" style="color:var(--amber);" id="res-rent-mult">--</span></div>
     <div class="stat-row"><span>折抵補貼後・實際自付房租</span><span class="stat-val" style="color:var(--primary);" id="res-rent-net">--</span></div>
     <p style="font-size:0.83rem;color:var(--text-muted);margin:14px 0 0;">
-      📌 資格但書：須年滿 18 歲、國內設有戶籍、家庭成員均無自有房屋、未接受其他住宅協助、出租人非家庭成員或直系親屬，且租賃房屋須為合法住宅（具房屋稅籍＋已保存登記或合法證明＋住家用稅率或用途含住／農舍／套房／公寓／宿舍）。115 年度受理至 2026/12/31 17:00；116 年度受理期間：2027/1/1 09:00 至 2027/12/31 17:00，隨到隨辦，計畫戶數 74 萬戶；2027 年新制所得門檻已更新，並新增同一地址核定戶數上限（稅籍面積÷6.88，無條件捨去；例：41.28㎡÷6.88＝6 戶）。線上申請免房東同意。
+      📌 資格但書：須年滿 18 歲、國內設有戶籍、家庭成員均無自有房屋、未接受其他住宅協助、出租人非家庭成員或直系親屬，且租賃房屋須為合法住宅（具房屋稅籍＋已保存登記或合法證明＋住家用稅率或用途含住／農舍／套房／公寓／宿舍）。115 年度受理至 2026/12/31 17:00；116 年度受理期間：2027/1/1 09:00 至 2027/12/31 17:00，隨到隨辦，計畫戶數 74 萬戶；舊戶 115 年 8~12 月續領不適用新制、116 年起適用；2027 年新申請所得年度依公告（暫以 114 年度稅籍推估）；2027 年新制所得門檻已更新，並新增同一地址核定戶數上限（稅籍面積÷6.88，無條件捨去；例：41.28㎡÷6.88＝6 戶）。線上申請免房東同意。
     </p>
   </div>
 </div>"""
@@ -481,7 +481,7 @@ class SiteRenderer:
       <div class="label" id="res-mg-income">建議家庭月收 ≥ NT$ --</div>
     </div>
     <div class="stat-row"><span>整筆貸款期間總利息支出（以所選利率全程不變估算；青安補貼退場後實際總息將更高）</span><span class="stat-val" id="res-mg-interest">--</span></div>
-    <p style="font-size:0.83rem;color:var(--text-muted);margin:14px 0 0;">📌 青安3.0額度：一般最高 1,000 萬、新婚 1,200 萬、育兒 1,500 萬，另有未滿 50 歲、年所得 200 萬以下、房價上限等門檻。提前還款模擬假設：寬限期內多還不計入、利率全程不變；實際可能有綁約提前清償違約金，請先確認合約。</p>
+    <p style="font-size:0.83rem;color:var(--text-muted);margin:14px 0 0;">📌 青安3.0（申辦期間 2026/8/1–2029/7/31）：額度一般最高 1,000 萬、新婚（申請日前 2 年內結婚登記）1,200 萬、育有未成年子女 1,500 萬；最高 8 成、年限最長 40 年、寬限期最長 5 年、一生限貸 1 次；申貸時未滿 50 歲且年齡＋年限 ≤80、本人年所得 200 萬以下、本人／配偶／未成年子女均無自有住宅；房價上限臺北 3,500 萬、新北與新竹縣市 2,500 萬、其他縣市 2,000 萬。⚠️ 輸入金額超過適用額度／成數／房價上限時，超出部分不能套青安利率，須搭一般房貸，本試算僅供金額示意。一般房貸對照利率為試算示意、非即時報價，實際依銀行核貸。提前還款模擬假設利率全程不變；實際可能有綁約違約金，請先確認合約。</p>
     <div class="stat-row"><span>✨ 每月多還本金幫你省下的利息</span><span class="stat-val" style="color:var(--primary);" id="res-mg-saved">--</span></div>
   </div>
 </div>"""
@@ -839,7 +839,7 @@ class SiteRenderer:
     <p style="margin:0 0 16px;color:var(--text-main);">{esc(u['summary'])}</p>
     <div style="display:flex;gap:12px;flex-wrap:wrap;">
       <a href="{self.url(u['related_tool_url'])}" class="btn-primary">🧮 立即使用：{esc(u['related_tool_name'])}</a>
-      <a href="{esc(u.get('source_url', '#'))}" class="btn-outline" target="_blank" rel="noopener">查看官方公告來源 ↗</a>
+      <a href="{esc(u.get('source_url', '#'))}" class="btn-outline" target="_blank" rel="noopener">查看主管機關網站 ↗</a>
     </div>
   </article>"""
             for u in updates
@@ -1019,7 +1019,8 @@ function downloadSvgAsPng(svgUrl, filename) {
   </nav>
   <span class="badge-amber">{esc(guide['badge'])}</span>
   <h1 style="margin:8px 0 8px;color:var(--primary-dark);">{esc(guide['title'])}</h1>
-  <p style="margin:0 0 18px;font-size:1.05rem;color:var(--text-muted);">{esc(guide['subtitle'])}</p>
+  <p style="margin:0 0 6px;font-size:1.05rem;color:var(--text-muted);">{esc(guide['subtitle'])}</p>
+  <p style="margin:0 0 18px;font-size:0.85rem;color:var(--text-muted);">整理更新日期：2027-01-01｜排序依阿算設定的家庭用途（開戶禮條件、活儲上限與期限、跨轉免手續費次數、分帳便利性）主觀整理，非官方評比；各銀行活動金額、利率與期限以官方公告為準。</p>
   {self.render_asuan_tip(guide['intro'], '補助')}
   <section style="margin-top:24px;">
     {''.join(items_html)}

@@ -131,7 +131,7 @@ def build_rent_pseo_pages(rules: dict[str, Any] | None = None) -> list[dict[str,
     scenario_defs = [
         ("單身未滿 40 歲青年", 1, "single_under_40"),
         ("一般已婚夫妻（無子女）", 2, "none"),
-        ("新婚家庭（2026 年起登記結婚）", 2, "newlywed_2026"),
+        ("新婚家庭（2 年內結婚、2026 年起登記）", 2, "newlywed_2026"),
         ("育有 1 名未成年子女（2026 年前出生）", 3, "children_pre2026_1"),
         ("育有 2 名未成年子女（2026 年前出生）", 4, "children_pre2026_2"),
         ("育有 2026 年起出生新生兒 1 人", 3, "newborn_2026_1"),
@@ -194,7 +194,7 @@ def build_rent_pseo_pages(rules: dict[str, Any] | None = None) -> list[dict[str,
                 "q": f"{cname}租屋補助每個月可以領多少錢？新婚或生小孩有加碼嗎？",
                 "a": (
                     f"在{cname}租屋，單身未滿 40 歲青年每月可領約 NT${fmt_nt(single_res['monthly_subsidy'])} 元（含 1.2 倍加碼）；"
-                    f"2026 年起登記結婚的新婚夫妻享 1.5 倍加碼每月可領 NT${fmt_nt(scenarios[2]['monthly_subsidy'])} 元；"
+                    f"審查基準日前 2 年內結婚、2026 年起登記的新婚夫妻享 1.5 倍加碼每月可領 NT${fmt_nt(scenarios[2]['monthly_subsidy'])} 元（逾 2 年不適用新婚加碼）；"
                     f"若育有 2026 年起出生新生兒 1 人（加碼擇高 2.0 倍）可達 NT${fmt_nt(newlywed_child['monthly_subsidy'])} 元／月（一年省下 {fmt_nt(newlywed_child['annual_subsidy'])} 元）！"
                 ),
             },
@@ -226,8 +226,8 @@ def build_rent_pseo_pages(rules: dict[str, Any] | None = None) -> list[dict[str,
                 "neighbors": neighbors,
                 "faqs": faqs,
                 "asuan_tip": (
-                    f"阿算提醒{cname}租屋的朋友：雙薪育兒小家庭適用放寬後的 3.5 倍門檻，"
-                    f"{cname}一家三口每人每月平均所得（年度所得÷3÷12）低於門檻只是第一關，還須符合無自有房屋、合法住宅（稅籍＋保存登記＋住家用）等條件。115 年度受理至 2026/12/31 17:00。"
+                    f"阿算提醒{cname}租屋的朋友：雙薪育兒小家庭適用放寬後的 3.5 倍門檻（舊戶：115 年度核定戶於 115 年 8~12 月續領不適用，116 年起適用），"
+                    f"{cname}一家三口每人每月平均所得（年度所得÷3÷12）低於門檻只是第一關，還須符合無自有房屋、合法住宅（稅籍＋保存登記＋住家用）等條件。115 年度受理至 2026/12/31 17:00；2027 年新申請所得年度（公告後為準，暫以 114 年度稅籍推估）。"
                 ),
             }
         )
@@ -285,8 +285,8 @@ def build_mortgage_pseo_pages(rules: dict[str, Any] | None = None) -> list[dict[
             {
                 "q": f"房貸 {wan:,} 萬貸款 30 年，每個月要繳多少錢？",
                 "a": (
-                    f"以本息平均攤還計算：若適用青安前3年補貼後 {youth_rate}% 利率（2026-12-23起；第4-6年2.025/2.15/2.275%、第7年起 2.4% 機動，額度一般最高 1,000 萬、新婚 1,200 萬、育兒 1,500 萬），房貸 {wan:,} 萬分 30 年每月應繳 NT${fmt_nt(base_30y['monthly_pay'])} 元；"
-                    f"若依一般房貸利率 {bank_rate}% 計算，每月應繳 NT${fmt_nt(matrix_rows[1]['bank']['monthly_pay'])} 元。"
+                    f"以本息平均攤還計算：青安3.0前3年補貼後 {youth_rate}%（2026-12-23起；第4-6年2.025/2.15/2.275%、第7年起 2.4% 機動；申辦 2026/8/1–2029/7/31，額度一般 1,000 萬、新婚 2 年內登記 1,200 萬、育有未成年子女 1,500 萬，最高 8 成、未滿 50 歲且年齡＋年限≤80、房價上限臺北3,500萬／新北新竹2,500萬／其他2,000萬、一生限貸1次）。⚠️ 本頁 {wan:,} 萬若超過你的適用額度或房價上限，超出部分不能全額套青安利率，下方青安欄僅為同利率示意；全額適用時 30 年每月應繳 NT${fmt_nt(base_30y['monthly_pay'])} 元；"
+                    f"若依一般房貸示意利率 {bank_rate}%（非即時報價、實際依銀行核貸）計算，每月應繳 NT${fmt_nt(matrix_rows[1]['bank']['monthly_pay'])} 元。"
                     f"若拉長至 40 年期（{youth_rate}%），月付金可降至 NT${fmt_nt(matrix_rows[2]['youth']['monthly_pay'])} 元。"
                 ),
             },

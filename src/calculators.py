@@ -138,8 +138,8 @@ def calculate_salary(
 STATUS_LABELS = {
     "single_under_40": "單身青年（未滿 40 歲且無弱勢身分，加碼 1.2 倍）",
     "none": "一般家庭／40 歲以上單身（基本額度 1.0 倍）",
-    "newlywed_2026": "新婚家庭（2026 年起登記結婚、2 年內，加碼 1.5 倍）",
-    "newlywed_before_2026": "新婚家庭（2025 年底前登記結婚、2 年內，加碼 1.3 倍）",
+    "newlywed_2026": "新婚家庭（審查基準日前 2 年內結婚、2026 年起登記，加碼 1.5 倍）",
+    "newlywed_before_2026": "新婚家庭（審查基準日前 2 年內結婚、2025 年底前登記，加碼 1.3 倍；逾 2 年不適用）",
     "children_pre2026_1": "育有未成年子女 1 人（2026 年前出生，加碼 1.4 倍）",
     "children_pre2026_2": "育有未成年子女 2 人（2026 年前出生，加碼 1.6 倍）",
     "children_pre2026_3_plus": "育有未成年子女 3 人以上（2026 年前出生，加碼 1.8 倍）",
@@ -226,6 +226,12 @@ def calculate_rent_subsidy(
         income_eligible = per_person_income < income_limit
         eligible = income_eligible and is_legal_housing and rent_within_cap
     multiplier = float(multipliers[status_key])
+    # 逾 3 名未成年子女：非新生兒類每增 1 人 +0.2 倍；2026 年起有新生兒者每增 1 人 +0.5 倍
+    if minor_children > 3 and status_key.startswith("children_pre2026"):
+        multiplier = 1.8 + 0.2 * (minor_children - 3)
+    if newborn_children > 0 and max(minor_children, newborn_children) > 3:
+        multiplier = 3.0 + 0.5 * (max(minor_children, newborn_children) - 3)
+    multiplier = round(multiplier, 2)
     if vulnerable_status in multipliers:
         multiplier = max(multiplier, float(multipliers[vulnerable_status]))
 

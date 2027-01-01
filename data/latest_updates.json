@@ -10,7 +10,7 @@
       "related_tool_url": "/tools/rent-subsidy/",
       "related_tool_name": "租金補貼資格試算機",
       "manychat_keyword": "補助",
-      "source_name": "內政部國土管理署公告整理",
+      "source_name": "內政部國土管理署 116 年度租金補貼公告整理（連結為機關網站）",
       "source_url": "https://www.nlma.gov.tw/"
     },
     {
@@ -22,7 +22,7 @@
       "related_tool_url": "/guides/digital-banks/",
       "related_tool_name": "數位帳戶開戶禮整理",
       "manychat_keyword": "補助",
-      "source_name": "立法院／行政院公開進度整理",
+      "source_name": "立法院／行政院公開進度整理（連結為機關網站）",
       "source_url": "https://www.ey.gov.tw/"
     },
     {
@@ -32,9 +32,9 @@
       "title": "2027換節能家電：貨物稅退稅最高2,000元（汰舊換新補助已結束）",
       "summary": "外交部出國登錄抽獎與經濟部汰舊換新補助3,000元均已於2026-12-31結束；2027年新購一級能效冷氣、冰箱等節能家電，仍可申請財政部貨物稅退稅，最高2,000元，以財政部公告與申請期限為準。",
       "related_tool_url": "/tools/rent-subsidy/",
-      "related_tool_name": "家庭補助試算總覽",
+      "related_tool_name": "租金補貼資格試算機",
       "manychat_keyword": "補助",
-      "source_name": "財政部公告整理",
+      "source_name": "財政部貨物稅退稅公告整理（連結為機關網站）",
       "source_url": "https://www.boca.gov.tw/"
     },
     {
@@ -46,7 +46,7 @@
       "related_tool_url": "/tools/salary-calculator/",
       "related_tool_name": "2026-2027 薪資實領精算機",
       "manychat_keyword": "薪水",
-      "source_name": "勞動部公告整理",
+      "source_name": "勞動部最低工資公告整理（連結為機關網站）",
       "source_url": "https://www.mol.gov.tw/"
     }
   ]
