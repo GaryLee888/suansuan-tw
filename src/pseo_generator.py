@@ -32,14 +32,14 @@ def build_salary_pseo_pages(rules: dict[str, Any] | None = None) -> list[dict[st
         res_2026 = calculate_salary(sal, year="2026", dependents=0, voluntary_pension_pct=0, rules=rules)
         res_2027 = calculate_salary(sal, year="2027", dependents=0, voluntary_pension_pct=0, rules=rules)
         res_6pct_5tax = calculate_salary(
-            sal, year="2026", dependents=0, voluntary_pension_pct=6, marginal_tax_rate_pct=5, rules=rules
+            sal, year="2027", dependents=0, voluntary_pension_pct=6, marginal_tax_rate_pct=5, rules=rules
         )
         res_6pct_12tax = calculate_salary(
-            sal, year="2026", dependents=0, voluntary_pension_pct=6, marginal_tax_rate_pct=12, rules=rules
+            sal, year="2027", dependents=0, voluntary_pension_pct=6, marginal_tax_rate_pct=12, rules=rules
         )
 
         dep_rows = [
-            calculate_salary(sal, year="2026", dependents=d, voluntary_pension_pct=0, rules=rules)
+            calculate_salary(sal, year="2027", dependents=d, voluntary_pension_pct=0, rules=rules)
             for d in (0, 1, 2, 3)
         ]
 
@@ -63,12 +63,12 @@ def build_salary_pseo_pages(rules: dict[str, Any] | None = None) -> list[dict[st
 
         faqs = [
             {
-                "q": f"2026 年月薪 {fmt_nt(sal)} 元，扣掉勞健保後每個月實際領多少錢？",
+                "q": f"2027 年月薪 {fmt_nt(sal)} 元，扣掉勞健保後每個月實際領多少錢？",
                 "a": (
-                    f"以單身無眷屬、未自提勞退計算，2026 年月薪 {fmt_nt(sal)} 元對應勞保級距 {fmt_nt(res_2026['labor_bracket'])} 元"
-                    f"（自付 {fmt_nt(res_2026['labor_employee_fee'])} 元）、健保級距 {fmt_nt(res_2026['nhi_bracket'])} 元"
-                    f"（自付 {fmt_nt(res_2026['nhi_employee_fee'])} 元），合計扣除 {fmt_nt(res_2026['total_deduction'])} 元，"
-                    f"每月實領薪資為 NT${fmt_nt(res_2026['net_take_home'])} 元。"
+                    f"以單身無眷屬、未自提勞退計算，2027 年月薪 {fmt_nt(sal)} 元對應勞保級距 {fmt_nt(res_2027['labor_bracket'])} 元"
+                    f"（自付 {fmt_nt(res_2027['labor_employee_fee'])} 元）、健保級距 {fmt_nt(res_2027['nhi_bracket'])} 元"
+                    f"（自付 {fmt_nt(res_2027['nhi_employee_fee'])} 元），合計扣除 {fmt_nt(res_2027['total_deduction'])} 元，"
+                    f"每月實領薪資為 NT${fmt_nt(res_2027['net_take_home'])} 元。"
                 ),
             },
             {
@@ -83,8 +83,8 @@ def build_salary_pseo_pages(rules: dict[str, Any] | None = None) -> list[dict[st
             {
                 "q": f"月薪 {fmt_nt(sal)} 元雇主每個月要幫我提撥多少 6% 勞退金？",
                 "a": (
-                    f"依勞工退休金月提繳分級表對應級距 {fmt_nt(res_2026['pension_bracket'])} 元計算，"
-                    f"雇主每月依法須額外幫您提撥 NT${fmt_nt(res_2026['employer_pension'])} 元至您的勞保局個人退休金專戶（不得從您的薪資內扣除）。"
+                    f"依勞工退休金月提繳分級表對應級距 {fmt_nt(res_2027['pension_bracket'])} 元計算，"
+                    f"雇主每月依法須額外幫您提撥 NT${fmt_nt(res_2027['employer_pension'])} 元至您的勞保局個人退休金專戶（不得從您的薪資內扣除）。"
                 ),
             },
         ]
@@ -96,8 +96,8 @@ def build_salary_pseo_pages(rules: dict[str, Any] | None = None) -> list[dict[st
                 "url": f"/salary/{sal}/",
                 "title": f"月薪 {fmt_nt(sal)} 元（{sal_wan_str}）實領多少？2026-2027 勞健保自付額＆勞退節稅試算表",
                 "meta_description": (
-                    f"月薪 {fmt_nt(sal)} 元扣完勞健保實領 NT${fmt_nt(res_2026['net_take_home'])} 元！"
-                    f"阿算幫你完整列出 2026 勞保 {fmt_nt(res_2026['labor_employee_fee'])} 元、2027 勞保 {fmt_nt(res_2027['labor_employee_fee'])} 元（費率合計 13%）、健保眷屬自付額、雇主 6% 勞退與自提節稅金額（未含所得稅預扣）。"
+                    f"2027年月薪 {fmt_nt(sal)} 元扣完勞健保實領 NT${fmt_nt(res_2027['net_take_home'])} 元！"
+                    f"阿算幫你完整列出 2027 勞保 {fmt_nt(res_2027['labor_employee_fee'])} 元（費率合計 13%、就保級距上限 50,600 元）、2026 勞保 {fmt_nt(res_2026['labor_employee_fee'])} 元、健保眷屬自付額、雇主 6% 勞退與自提節稅金額（未含所得稅預扣）。"
                 ),
                 "h1": f"月薪 {fmt_nt(sal)} 元實領多少？勞健保扣除額與勞退節稅完整明細",
                 "offer_category": "salary",
@@ -111,9 +111,9 @@ def build_salary_pseo_pages(rules: dict[str, Any] | None = None) -> list[dict[st
                 "neighbors": neighbors,
                 "faqs": faqs,
                 "asuan_tip": (
-                    f"阿算實話說：月薪 {fmt_nt(sal)} 元每月實領 {fmt_nt(res_2026['net_take_home'])} 元，"
+                    f"阿算實話說：2027年月薪 {fmt_nt(sal)} 元每月實領 {fmt_nt(res_2027['net_take_home'])} 元，"
                     f"把其中 10,000 元放進 3% 高利數位帳戶，一年利息約 300 元"
-                    f"（5,000 元約 150 元），雖不能折抵整月勞健保自付額 {fmt_nt(res_2026['total_deduction'])} 元，"
+                    f"（5,000 元約 150 元），雖不能折抵整月勞健保自付額 {fmt_nt(res_2027['total_deduction'])} 元，"
                     f"但長期累積加上開戶禮仍是小家庭不無小補的被動收入。"
                 ),
             }
@@ -239,7 +239,7 @@ def build_mortgage_pseo_pages(rules: dict[str, Any] | None = None) -> list[dict[
     """生成 46 個不同房貸總額（300萬～3500萬）之 20/30/40 年期月付金對照專頁。"""
     rules = rules or load_rules()
     mp = rules["mortgage_presets"]
-    youth_rate = float(mp.get("new_youth_rate_first_3y", 1.775))
+    youth_rate = float(mp.get("new_youth_rate_first_3y", 1.9))
     bank_rate = float(mp["general_bank_rate"])
 
     amounts_wan = sorted(
@@ -285,7 +285,7 @@ def build_mortgage_pseo_pages(rules: dict[str, Any] | None = None) -> list[dict[
             {
                 "q": f"房貸 {wan:,} 萬貸款 30 年，每個月要繳多少錢？",
                 "a": (
-                    f"以本息平均攤還計算：若適用青安3.0前3年補貼後 {youth_rate}% 利率（第7年起回 2.275% 機動，額度一般最高 1,000 萬、新婚 1,200 萬、育兒 1,500 萬），房貸 {wan:,} 萬分 30 年每月應繳 NT${fmt_nt(base_30y['monthly_pay'])} 元；"
+                    f"以本息平均攤還計算：若適用青安前3年補貼後 {youth_rate}% 利率（2026-12-23起；第4-6年2.025/2.15/2.275%、第7年起 2.4% 機動，額度一般最高 1,000 萬、新婚 1,200 萬、育兒 1,500 萬），房貸 {wan:,} 萬分 30 年每月應繳 NT${fmt_nt(base_30y['monthly_pay'])} 元；"
                     f"若依一般房貸利率 {bank_rate}% 計算，每月應繳 NT${fmt_nt(matrix_rows[1]['bank']['monthly_pay'])} 元。"
                     f"若拉長至 40 年期（{youth_rate}%），月付金可降至 NT${fmt_nt(matrix_rows[2]['youth']['monthly_pay'])} 元。"
                 ),
@@ -315,7 +315,7 @@ def build_mortgage_pseo_pages(rules: dict[str, Any] | None = None) -> list[dict[
                 "title": f"房貸 {wan:,} 萬月繳多少？20年／30年／40年期本息攤還與寬限期試算表",
                 "meta_description": (
                     f"房貸 {wan:,} 萬 30 年期月繳約 NT${fmt_nt(base_30y['monthly_pay'])} 元！"
-                    f"完整比較 20/30/40 年期、青安3.0前3年 1.775% vs 一般房貸利率、3 年寬限期跳升金額與提前還款省息（利率不變假設，留意綁約違約金）。"
+                    f"完整比較 20/30/40 年期、青安前3年 1.9% vs 一般房貸利率、3 年寬限期跳升金額與提前還款省息（利率不變假設，留意綁約違約金）。"
                 ),
                 "h1": f"房貸 {wan:,} 萬元月付金試算：20／30／40 年期與寬限期完整對照",
                 "offer_category": "mortgage",

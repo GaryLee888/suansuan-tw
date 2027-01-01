@@ -36,7 +36,7 @@
     const taxSelect = document.getElementById("sal-tax");
 
     function update() {
-      const yrKey = yearSelect.value || "2026";
+      const yrKey = yearSelect.value || "2027";
       const yr = window.SUANSUAN_RULES.salary_rules[yrKey];
       const sal = Math.max(0, parseInt(salaryInput.value || "0", 10));
       const dep = Math.min(3, Math.max(0, parseInt(depSelect.value || "0", 10)));
@@ -51,9 +51,10 @@
 
       const ordRate = yr.labor_ordinary_rate || 0.115;
       const empInsRate = yr.employment_insurance_rate || 0.01;
+      const empB = lookupBracket(sal, yr.employment_insurance_brackets || yr.labor_brackets);
       const laborFee =
         Math.round(laborB * ordRate * yr.labor_employee_share) +
-        Math.round(laborB * empInsRate * yr.labor_employee_share);
+        Math.round(empB * empInsRate * yr.labor_employee_share);
       const singleNhi = Math.round(nhiB * yr.nhi_rate * yr.nhi_employee_share);
       const nhiFee = singleNhi * (1 + dep);
       const volPen = Math.round(penB * (penPct / 100));
@@ -96,6 +97,9 @@
     const statusEl = document.getElementById("rent-status");
     const actualEl = document.getElementById("rent-actual"); const sameAddressAreaEl = document.getElementById("rent-same-address-area"); const sameAddressResultEl = document.getElementById("rent-same-address-result"); function updateSameAddress() { if (!sameAddressAreaEl || !sameAddressResultEl) return; const area = parseFloat(sameAddressAreaEl.value) || 0; const cap = Math.floor(area / 6.88); sameAddressResultEl.textContent = "同址上限＝稅籍面積÷6.88，無條件捨去；" + area + "㎡÷6.88＝" + cap + " 戶（例：41.28㎡÷6.88＝6 戶）。"; } if (sameAddressAreaEl) { sameAddressAreaEl.addEventListener("input", updateSameAddress); updateSameAddress(); }
 
+    const vulnEl = document.getElementById("rent-vulnerable");
+    const minorEl = document.getElementById("rent-minor-children");
+    const newbornEl = document.getElementById("rent-newborn-children");
     function syncDistricts() {
       if (!districtEl) return;
       const cfg0 = window.SUANSUAN_RULES.rent_subsidy;
@@ -113,7 +117,12 @@
       const county = cfg.counties.find(function (c) { return c.slug === slug; }) || cfg.counties[0];
       const members = Math.max(1, parseInt(membersEl.value || "1", 10));
       const income = Math.max(0, parseInt(incomeEl.value || "0", 10));
-      const statusKey = statusEl.value;
+      let statusKey = statusEl.value;
+      let vulnerable = vulnEl ? vulnEl.value : "";
+      if (["low_income","mid_low_income","social_vulnerable"].indexOf(statusKey) !== -1 && !vulnerable) vulnerable = statusKey;
+      const minorChildren = minorEl ? Math.max(0, parseInt(minorEl.value || "0", 10)) : 0;
+      const newbornChildren = newbornEl ? Math.max(0, parseInt(newbornEl.value || "0", 10)) : 0;
+      if (newbornChildren > 0) { const t = Math.max(minorChildren, newbornChildren); statusKey = t === 1 ? "newborn_2026_1" : (t === 2 ? "newborn_2026_2" : "newborn_2026_3_plus"); }
       const actualRent = Math.max(0, parseInt(actualEl.value || "0", 10));
 
       const perPerson = Math.round(income / members);
@@ -125,12 +134,12 @@
       const rentCap = county.rent_cap || 39000;
       const rentWithinCap = actualRent <= rentCap;
       const eligible = perPerson < applicableLimit && rentWithinCap;
-      const mult = cfg.multipliers[statusKey] || 1.0;
+      const mult = Math.max(cfg.multipliers[statusKey] || 1.0, cfg.multipliers[vulnerable] || 1.0);
 
       const groups = county.district_groups || [];
       const group = groups.length ? groups[Math.min(groups.length - 1, Math.max(0, parseInt((districtEl && districtEl.value) || "0", 10)))] : county;
       let base = group.tier2;
-      if ((statusKey === "low_income" && members >= 2) || (statusKey === "mid_low_income" && members >= 3)) {
+      if ((vulnerable === "low_income" && members >= 2) || (vulnerable === "mid_low_income" && members >= 3)) {
         base = group.tier1;
       } else if (statusKey === "single_under_40" && members === 1) {
         base = group.tier3;
@@ -160,7 +169,7 @@
     }
 
     countyEl.addEventListener("change", syncDistricts);
-    [countyEl, districtEl, membersEl, incomeEl, statusEl, actualEl].filter(Boolean).forEach(function (el) {
+    [countyEl, districtEl, membersEl, incomeEl, statusEl, actualEl, areaEl, vulnEl, minorEl, newbornEl].filter(Boolean).forEach(function (el) {
       el.addEventListener("input", update);
       el.addEventListener("change", update);
     });
@@ -181,12 +190,12 @@
 
     function update() {
       const cc = window.SUANSUAN_RULES.childcare;
-      const yr = window.SUANSUAN_RULES.salary_rules["2026"];
+      const yr = window.SUANSUAN_RULES.salary_rules["2027"];
       const orderKey = orderEl.value;
       const mode = modeEl.value;
       const sal = Math.max(0, parseInt(salEl.value || "0", 10));
-      const months = Math.max(0, Math.min(6, parseInt(monthsEl.value || "6", 10)));
-      const days = Math.max(0, Math.min(30, parseInt(daysEl.value || "10", 10)));
+      const months = Math.max(0, Math.min(9, parseInt(monthsEl.value || "6", 10)));
+      const days = Math.max(0, Math.min(60, parseInt(daysEl.value || "10", 10)));
 
       const extra = (cc.low_income_extra || {})[(incomeEl2 && incomeEl2.value) || "none"] || 0;
       const map = {
@@ -195,8 +204,8 @@
         quasi_public: cc.quasi_public_daycare_subsidy[orderKey] + extra
       };
       const monthlySub = map[mode] || map.self_care;
-      const laborB = lookupBracket(sal, yr.labor_brackets);
-      const leaveMonthly = Math.min(36640, Math.round(laborB * cc.parental_leave_rate));
+      const laborB = lookupBracket(sal, yr.employment_insurance_brackets || yr.labor_brackets);
+      const leaveMonthly = Math.min(cc.parental_leave_monthly_cap || 40480, Math.round(laborB * cc.parental_leave_rate));
       const dailyBenefit = Math.round((leaveMonthly / 30) * days);
 
       document.getElementById("res-cc-monthly").textContent = "NT$ " + fmt(monthlySub) + " /月";
@@ -234,7 +243,7 @@
       const wan = Math.max(10, parseFloat(wanEl.value || "1000"));
       const principal = Math.round(wan * 10000);
       const years = Math.max(5, parseInt(yearsEl.value || "30", 10));
-      const rate = Math.max(0, parseFloat(rateEl.value || "1.775"));
+      const rate = Math.max(0, parseFloat(rateEl.value || "1.9"));
       const grace = Math.min(years - 1, Math.max(0, parseInt(graceEl.value || "0", 10)));
       const extra = Math.max(0, parseInt(extraEl.value || "0", 10));
 

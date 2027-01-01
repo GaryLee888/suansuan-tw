@@ -46,7 +46,7 @@ def lookup_bracket(salary: int, brackets: list[int]) -> int:
 
 def calculate_salary(
     monthly_salary: int,
-    year: str = "2026",
+    year: str = "2027",
     dependents: int = 0,
     voluntary_pension_pct: float = 0.0,
     marginal_tax_rate_pct: float = 5.0,
@@ -54,7 +54,7 @@ def calculate_salary(
 ) -> dict[str, Any]:
     """計算台灣受僱勞工每月實領薪資、勞保、健保、雇主提撥與勞退自提節稅效益。"""
     rules = rules or load_rules()
-    year_key = year if year in rules["salary_rules"] else "2026"
+    year_key = year if year in rules["salary_rules"] else "2027"
     yr = rules["salary_rules"][year_key]
 
     monthly_salary = max(int(monthly_salary), 0)
@@ -71,13 +71,14 @@ def calculate_salary(
     # 勞保自付額（普通事故費率 2026 年 11.5%、2027 年起 12%，與就業保險 1% 分別計算四捨五入後加總）
     ord_rate = float(yr.get("labor_ordinary_rate", 0.115))
     emp_ins_rate = float(yr.get("employment_insurance_rate", 0.01))
+    emp_bracket = lookup_bracket(monthly_salary, yr.get("employment_insurance_brackets") or yr["labor_brackets"])
     labor_ordinary_emp = round_tw(Decimal(str(labor_bracket)) * Decimal(str(ord_rate)) * Decimal(str(yr["labor_employee_share"])))
-    labor_job_emp = round_tw(Decimal(str(labor_bracket)) * Decimal(str(emp_ins_rate)) * Decimal(str(yr["labor_employee_share"])))
+    labor_job_emp = round_tw(Decimal(str(emp_bracket)) * Decimal(str(emp_ins_rate)) * Decimal(str(yr["labor_employee_share"])))
     labor_employee_fee = labor_ordinary_emp + labor_job_emp
 
     labor_employer_fee = (
         round_tw(Decimal(str(labor_bracket)) * Decimal(str(ord_rate)) * Decimal(str(yr["labor_employer_share"])))
-        + round_tw(Decimal(str(labor_bracket)) * Decimal(str(emp_ins_rate)) * Decimal(str(yr["labor_employer_share"])))
+        + round_tw(Decimal(str(emp_bracket)) * Decimal(str(emp_ins_rate)) * Decimal(str(yr["labor_employer_share"])))
     )
 
     # 健保自付額：投保金額 × 健保費率(5.17%) × 勞工負擔比例(30%) 四捨五入後 × (本人1 + 眷屬最多3口)
@@ -111,6 +112,7 @@ def calculate_salary(
         "dependents": dependents,
         "billed_dependents": billed_dependents,
         "labor_bracket": labor_bracket,
+        "employment_insurance_bracket": emp_bracket,
         "nhi_bracket": nhi_bracket,
         "pension_bracket": pension_bracket,
         "labor_employee_fee": labor_employee_fee,
@@ -169,6 +171,9 @@ def calculate_rent_subsidy(
     actual_rent: int = 12000,
     is_legal_housing: bool = True,
     district_group: int = 0,
+    vulnerable_status: str = "",
+    minor_children: int = 0,
+    newborn_children: int = 0,
     rules: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """計算 300 億中央擴大租金補貼資格、分級額度與婚育加碼（加碼擇高、不疊加）。
@@ -207,14 +212,29 @@ def calculate_rent_subsidy(
     multipliers = rent_cfg["multipliers"]
     if status_key not in multipliers:
         status_key = "none"
+    # 複合身分：第1級由經濟弱勢身分決定，加碼倍數取婚育與弱勢兩者較高（不疊加）
+    if status_key in ("low_income", "mid_low_income", "social_vulnerable") and not vulnerable_status:
+        vulnerable_status = status_key
+    # 新生兒倍數以未成年子女總人數計（2名年長＋1新生兒＝3人→3.0倍）
+    minor_children = max(int(minor_children), 0)
+    newborn_children = max(int(newborn_children), 0)
+    if newborn_children > 0:
+        total_minors = max(minor_children, newborn_children)
+        status_key = "newborn_2026_1" if total_minors == 1 else ("newborn_2026_2" if total_minors == 2 else "newborn_2026_3_plus")
+        is_wedding_or_child = True
+        income_limit = int(county["income_limit_per_person"])
+        income_eligible = per_person_income < income_limit
+        eligible = income_eligible and is_legal_housing and rent_within_cap
     multiplier = float(multipliers[status_key])
+    if vulnerable_status in multipliers:
+        multiplier = max(multiplier, float(multipliers[vulnerable_status]))
 
     # 級距判定（官方附表四）：
     # 第 1 級：家庭 2 人以上且含低收入戶，或家庭 3 人以上且含中低收入戶（與子女人數無關）
     # 第 3 級：家庭 1 人、未滿 40 歲且無經濟／社會弱勢身分
     # 第 2 級：非屬第 1、3 級者
-    if (status_key == "low_income" and household_members >= 2) or (
-        status_key == "mid_low_income" and household_members >= 3
+    if (vulnerable_status == "low_income" and household_members >= 2) or (
+        vulnerable_status == "mid_low_income" and household_members >= 3
     ):
         tier_used = 1
     elif status_key == "single_under_40" and household_members == 1:
@@ -245,6 +265,9 @@ def calculate_rent_subsidy(
         "tier_used": tier_used,
         "base_subsidy": base_subsidy,
         "multiplier": multiplier,
+        "vulnerable_status": vulnerable_status,
+        "minor_children": minor_children,
+        "newborn_children": newborn_children,
         "raw_subsidy": raw_subsidy,
         "actual_rent": actual_rent,
         "monthly_subsidy": monthly_subsidy,
@@ -262,10 +285,10 @@ def calculate_childcare(
     flexible_days: int = 10,
     rules: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """計算育兒津貼（0 至未滿 6 歲）、托育補助（未滿 2 歲，延至未滿 3 歲）與育嬰留停津貼（前 6 個月平均投保薪資 8 成、最高 36,640 元）。"""
+    """計算育兒津貼（0 至未滿 6 歲）、托育補助（未滿 2 歲，延至未滿 3 歲）與育嬰留停津貼（前 6 個月平均投保薪資 8 成、就保級距上限 50,600、最高 40,480 元；雙親各領滿 6 個月再各加 3 個月）。"""
     rules = rules or load_rules()
     cc = rules["childcare"]
-    salary_yr = rules["salary_rules"]["2026"]
+    salary_yr = rules["salary_rules"]["2027"]
 
     order_key = "3" if int(birth_order) >= 3 else ("2" if int(birth_order) == 2 else "1")
     extra = int(cc["low_income_extra"].get(income_status, 0))
@@ -281,10 +304,10 @@ def calculate_childcare(
     }
     selected_label, selected_monthly = mode_map.get(care_mode, mode_map["self_care"])
 
-    labor_bracket = lookup_bracket(max(int(parent_salary), 0), salary_yr["labor_brackets"])
-    parental_leave_monthly = min(round_tw(Decimal(str(labor_bracket)) * Decimal(str(cc["parental_leave_rate"]))), 36640)
-    leave_months = max(0, min(int(leave_months), 6))  # 每人每一子女津貼最長 6 個月
-    flexible_days = max(0, min(int(flexible_days), 30))  # 以日申請合併上限 30 日，屬同一津貼額度不另加
+    labor_bracket = lookup_bracket(max(int(parent_salary), 0), salary_yr.get("employment_insurance_brackets") or salary_yr["labor_brackets"])
+    parental_leave_monthly = min(round_tw(Decimal(str(labor_bracket)) * Decimal(str(cc["parental_leave_rate"]))), int(cc.get("parental_leave_monthly_cap", 40480)))
+    leave_months = max(0, min(int(leave_months), 9))  # 雙親各領滿6個月再各加3個月，每人最長9個月
+    flexible_days = max(0, min(int(flexible_days), 60))  # 育兒假每名子女60日，屬同一津貼額度不另加
 
     daily_leave_benefit = round_tw(Decimal(str(parental_leave_monthly)) / Decimal("30") * Decimal(str(flexible_days)))
 
@@ -302,6 +325,7 @@ def calculate_childcare(
         },
         "parent_salary": int(parent_salary),
         "labor_bracket": labor_bracket,
+        "employment_insurance_bracket": labor_bracket,
         "parental_leave_monthly": parental_leave_monthly,
         "leave_months": leave_months,
         "total_parental_leave_benefit": parental_leave_monthly * leave_months,
@@ -323,7 +347,7 @@ def _amortized_monthly_payment(principal: float, annual_rate_pct: float, months:
 def calculate_mortgage(
     loan_wan: float = 1000.0,
     years: int = 30,
-    annual_rate_pct: float = 1.775,  # 青安 3.0 前 3 年補貼後利率；第 7 年起 2.275%
+    annual_rate_pct: float = 1.9,  # 青安前3年補貼後利率（2026-12-23起）；第7年起2.4%
     grace_years: int = 0,
     extra_monthly_pay: int = 0,
 ) -> dict[str, Any]:

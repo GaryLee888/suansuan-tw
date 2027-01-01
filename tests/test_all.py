@@ -49,6 +49,20 @@ class CalculatorAccuracyTests(unittest.TestCase):
         d5 = calculate_salary(45000, year="2026", dependents=5)
         self.assertEqual(d3["nhi_employee_fee"], d5["nhi_employee_fee"])
 
+    def test_salary_2027_employment_insurance_split(self) -> None:
+        r = calculate_salary(150000, year="2027")
+        self.assertEqual(r["employment_insurance_bracket"], 50600)
+        self.assertEqual(r["labor_employee_fee"], 1200)
+        self.assertEqual(r["net_take_home"], 146473)
+
+    def test_rent_composite_and_newborn_total_minors(self) -> None:
+        r = calculate_rent_subsidy("taipei", 3, 90000, "newborn_2026_1", 25000,
+                                   vulnerable_status="low_income", minor_children=1, newborn_children=1)
+        self.assertEqual(r["monthly_subsidy"], 16000)
+        r2 = calculate_rent_subsidy("taipei", 5, 150000, "newborn_2026_1", 25000,
+                                    minor_children=3, newborn_children=1)
+        self.assertEqual(r2["multiplier"], 3.0)
+
     def test_rent_subsidy_eligibility_and_multipliers(self) -> None:
         # 台北未滿 40 歲單身：第3級 3,000 × 1.2 = 3,600
         tp_single = calculate_rent_subsidy(
@@ -105,11 +119,12 @@ class CalculatorAccuracyTests(unittest.TestCase):
         self.assertEqual(cc["selected_monthly_subsidy"], 14000)
         self.assertEqual(cc["parental_leave_monthly"], round(45800 * 0.8))
         self.assertEqual(cc["daily_leave_benefit"], round((45800 * 0.8 / 30) * 15))
-        # 上限鎖定：整月最多 6 個月、以日最多 30 日、月津貼最高 36,640
-        cc_cap = calculate_childcare(parent_salary=90000, leave_months=12, flexible_days=60)
-        self.assertEqual(cc_cap["leave_months"], 6)
-        self.assertEqual(cc_cap["flexible_days"], 30)
-        self.assertEqual(cc_cap["parental_leave_monthly"], 36640)
+        # 2027上限：每人最長9個月（6+3）、育兒假60日、月津貼最高40,480
+        cc_cap = calculate_childcare(parent_salary=90000, leave_months=12, flexible_days=90)
+        self.assertEqual(cc_cap["leave_months"], 9)
+        self.assertEqual(cc_cap["flexible_days"], 60)
+        self.assertEqual(cc_cap["parental_leave_monthly"], 40480)
+        self.assertEqual(calculate_childcare(parent_salary=60000, flexible_days=10)["daily_leave_benefit"], 13493)
         # 弱勢加發：準公共第 1 胎低收 13,000+4,000=17,000
         cc_low = calculate_childcare(birth_order=1, care_mode="quasi_public", income_status="low")
         self.assertEqual(cc_low["selected_monthly_subsidy"], 17000)
@@ -119,9 +134,9 @@ class CalculatorAccuracyTests(unittest.TestCase):
         self.assertTrue(38000 <= mg["monthly_pay"] <= 38800)
         self.assertGreater(mg["interest_saved_by_extra"], 350000)
         self.assertGreater(mg["months_saved_by_extra"], 24)
-        # 青安3.0前3年 1.775%：1,000 萬 30 年月付約 35,847
-        mg_youth = calculate_mortgage(loan_wan=1000, years=30, annual_rate_pct=1.775)
-        self.assertTrue(35500 <= mg_youth["monthly_pay"] <= 36200)
+        # 青安前3年 1.9%（2026-12-23起）：1,000 萬 30 年月付 36,464
+        mg_youth = calculate_mortgage(loan_wan=1000, years=30, annual_rate_pct=1.9)
+        self.assertEqual(mg_youth["monthly_pay"], 36464)
 
 
 class FullBuildAndAutomationTests(unittest.TestCase):

@@ -255,8 +255,8 @@ class SiteRenderer:
     <div class="form-group">
       <label for="sal-year">適用法規年度</label>
       <select id="sal-year" class="form-control">
-        <option value="2026" selected>2026 現行標準（最低工資 29,500 元）</option>
-        <option value="2027">2027 元旦新制（最低工資 30,900 元・勞保費率合計 13%）</option>
+        <option value="2026">2026 標準（最低工資 29,500 元）</option>
+        <option value="2027" selected>2027 現行標準（最低工資 30,900 元・勞保費率合計 13%・就保級距上限 50,600 元）</option>
       </select>
     </div>
     <div class="form-group">
@@ -346,6 +346,23 @@ class SiteRenderer:
       <label for="rent-income">家庭每人每月平均所得（最近一年度綜所稅所得總額÷家庭人數÷12，再乘回人數填入；NT$）</label>
       <input type="number" id="rent-income" class="form-control" value="85000" min="0" max="400000" step="1000">
     </div>
+    <div class="form-group">
+      <label for="rent-vulnerable">經濟／社會弱勢身分（與婚育加碼複合適用：第1級由此判定、倍數擇高）</label>
+      <select id="rent-vulnerable" class="form-control">
+        <option value="" selected>無</option>
+        <option value="low_income">低收入戶（1.4 倍）</option>
+        <option value="mid_low_income">中低收入戶（1.4 倍）</option>
+        <option value="social_vulnerable">社會弱勢（身心障礙／原住民／65歲以上・1.2 倍）</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="rent-minor-children">未成年子女總人數（新生兒倍數以總人數計）</label>
+      <input type="number" id="rent-minor-children" class="form-control" value="0" min="0" max="10">
+    </div>
+    <div class="form-group">
+      <label for="rent-newborn-children">其中 2026 年起出生新生兒人數</label>
+      <input type="number" id="rent-newborn-children" class="form-control" value="0" min="0" max="10">
+    </div>
     <div class="form-group" style="margin-bottom:0;">
       <label for="rent-actual">契約實際每月房租金額（NT$）</label>
       <input type="number" id="rent-actual" class="form-control" value="16000" min="2000" max="80000" step="500"></div><div class="form-group" style="margin-bottom:0;"><label for="rent-same-address-area">同一地址稅籍面積（㎡，同址上限小試算）</label><input type="number" id="rent-same-address-area" class="form-control" value="41.28" min="0" step="0.01"><p id="rent-same-address-result" style="font-size:0.83rem;margin:0.4rem 0 0;">同址上限＝稅籍面積÷6.88，無條件捨去；例：41.28㎡÷6.88＝6 戶。</p>
@@ -396,16 +413,16 @@ class SiteRenderer:
       </select>
     </div>
     <div class="form-group">
-      <label for="cc-salary">請假父或母月薪（估算育嬰留停津貼：前 6 個月平均投保薪資 8 成，最高 36,640 元）</label>
+      <label for="cc-salary">請假父或母月薪（估算育嬰留停津貼：前 6 個月平均投保薪資 8 成，最高 40,480 元）</label>
       <input type="number" id="cc-salary" class="form-control" value="44000" min="29500" max="150000" step="1000">
     </div>
     <div class="form-group">
-      <label for="cc-months">預計整月育嬰留停月數（父母各最長 6 個月）</label>
-      <input type="number" id="cc-months" class="form-control" value="6" min="0" max="6">
+      <label for="cc-months">預計整月育嬰留停月數（雙親各領滿6個月再各加3個月、每人最長 9 個月，合計 18 個月）</label>
+      <input type="number" id="cc-months" class="form-control" value="6" min="0" max="9">
     </div>
     <div class="form-group" style="margin-bottom:0;">
-      <label for="cc-days">🆕 2026 新制「以日申請」彈性育嬰留停天數（上限 30 日/人，屬同一津貼額度、與整月不另行疊加）</label>
-      <input type="number" id="cc-days" class="form-control" value="10" min="0" max="30">
+      <label for="cc-days">🆕 2027 育兒假「以日申請」天數（每名子女上限 60 日，屬同一津貼額度、與整月不另行疊加）</label>
+      <input type="number" id="cc-days" class="form-control" value="10" min="0" max="60">
     </div>
   </div>
   <div class="result-panel">
@@ -414,10 +431,10 @@ class SiteRenderer:
       <div class="big-num" id="res-cc-monthly">NT$ -- /月</div>
       <div class="label" id="res-cc-annual">每年領取 NT$ --</div>
     </div>
-    <div class="stat-row"><span>整月育嬰留停津貼（前6個月平均投保薪資 80%，最高 36,640；需就保年資滿1年、子女未滿3歲）</span><span class="stat-val" id="res-cc-leave-m">--</span></div>
-    <div class="stat-row"><span>🆕 2026「以日請假」彈性津貼試算</span><span class="stat-val" style="color:var(--amber);" id="res-cc-daily">--</span></div>
+    <div class="stat-row"><span>整月育嬰留停津貼（前6個月平均投保薪資 80%，最高 40,480；需就保年資合計滿6個月、子女未滿9歲，雙親各領滿6個月再各加3個月）</span><span class="stat-val" id="res-cc-leave-m">--</span></div>
+    <div class="stat-row"><span>🆕 育兒假「以日請假」津貼試算</span><span class="stat-val" style="color:var(--amber);" id="res-cc-daily">--</span></div>
     <div class="stat-row"><span>自己帶育兒津貼對照</span><span class="stat-val">第1胎 $5,000 / 第2胎 $6,000 / 第3胎 $7,000</span></div>
-    <div class="stat-row"><span>生育給付（2026 起）</span><span class="stat-val">每胎合計 10 萬元；產假 8 週・陪產檢及陪產假 7 日・產檢假 7 日</span></div>
+    <div class="stat-row"><span>生育給付（2026 起）</span><span class="stat-val">每胎合計 10 萬元；產假 14 週（前8週強制、後6週可自願銷假）・陪產檢及陪產假合計 14 日・產檢假 7 日・育嬰留停至子女未滿9歲（總上限2年）</span></div>
     <div class="stat-row"><span>準公共保母／托嬰補助對照（一般戶）</span><span class="stat-val">第1胎 $13,000 / 第2胎 $14,000 / 第3胎 $15,000</span></div>
   </div>
 </div>"""
@@ -440,8 +457,8 @@ class SiteRenderer:
       </select>
     </div>
     <div class="form-group">
-      <label for="mg-rate">房貸年利率（%）— 青安3.0前3年補貼後 1.775%，第4-6年 1.9/2.025/2.15%，第7年起 2.275%（機動）</label>
-      <input type="number" id="mg-rate" class="form-control" value="1.775" min="1.0" max="8.0" step="0.025">
+      <label for="mg-rate">房貸年利率（%）— 青安前3年補貼後 1.9%（2026-12-23起），第4-6年 2.025/2.15/2.275%，第7年起 2.4%（機動）</label>
+      <input type="number" id="mg-rate" class="form-control" value="1.9" min="1.0" max="8.0" step="0.025">
     </div>
     <div class="form-group">
       <label for="mg-grace">只繳息不還本「寬限期」年數</label>
@@ -463,7 +480,7 @@ class SiteRenderer:
       <div class="big-num" id="res-mg-pmt">NT$ -- /月</div>
       <div class="label" id="res-mg-income">建議家庭月收 ≥ NT$ --</div>
     </div>
-    <div class="stat-row"><span>整筆貸款期間總利息支出</span><span class="stat-val" id="res-mg-interest">--</span></div>
+    <div class="stat-row"><span>整筆貸款期間總利息支出（以所選利率全程不變估算；青安補貼退場後實際總息將更高）</span><span class="stat-val" id="res-mg-interest">--</span></div>
     <p style="font-size:0.83rem;color:var(--text-muted);margin:14px 0 0;">📌 青安3.0額度：一般最高 1,000 萬、新婚 1,200 萬、育兒 1,500 萬，另有未滿 50 歲、年所得 200 萬以下、房價上限等門檻。提前還款模擬假設：寬限期內多還不計入、利率全程不變；實際可能有綁約提前清償違約金，請先確認合約。</p>
     <div class="stat-row"><span>✨ 每月多還本金幫你省下的利息</span><span class="stat-val" style="color:var(--primary);" id="res-mg-saved">--</span></div>
   </div>
@@ -547,9 +564,9 @@ class SiteRenderer:
       </a>
       <a href="{self.url('/tools/childcare-calculator/')}" class="card tool-card">
         <div>
-          <span class="badge-green">支援以日請假新制</span>
+          <span class="badge-green">2027 育兒新制</span>
           <h3 style="margin:10px 0 8px;color:var(--primary-dark);">👶 0-6 歲育兒津貼・托育補助・育嬰留停試算</h3>
-          <p style="color:var(--text-muted);font-size:0.93rem;">一次比對自己帶（5,000~7,000）、公托與準公共保母（一般戶最高 15,000，弱勢另有加發）補助，以及 2026 單日彈性育嬰留停 8 成薪津貼。</p>
+          <p style="color:var(--text-muted);font-size:0.93rem;">一次比對自己帶（5,000~7,000）、公托與準公共保母（一般戶最高 15,000，弱勢另有加發）補助，以及 2027 育兒假60日、留停至未滿9歲的 8 成薪津貼（最高40,480）。</p>
         </div>
         <span style="font-weight:700;color:var(--primary);">試算育兒補助 →</span>
       </a>
@@ -563,7 +580,7 @@ class SiteRenderer:
       </a>
     </div>
 
-    <h2 class="section-title">📢 阿算每日自動巡檢：最新補助與省錢情報</h2>
+    <h2 class="section-title">📢 阿算定期整理：最新補助與省錢情報</h2>
     <div class="grid-2">{updates_cards}</div>
 
     {self.render_offers('salary')}
@@ -616,11 +633,11 @@ class SiteRenderer:
             },
             "childcare": {
                 "path": "/tools/childcare-calculator/",
-                "title": "2026 育兒津貼・托育補助・以日申請育嬰留停津貼試算機",
-                "desc": "完整比較 0-6 歲自己帶育兒津貼、公托、準公共保母補助金額，並試算 80% 投保薪資育嬰留停與 2026 單日彈性請假津貼。",
+                "title": "2027 育兒津貼・托育補助・育兒假60日育嬰留停津貼試算機",
+                "desc": "完整比較 0-6 歲自己帶育兒津貼、公托、準公共保母補助金額，並試算 80% 投保薪資育嬰留停（最高40,480、雙親合計18個月）與育兒假60日津貼。",
                 "h1": "👶 0-6 歲育兒津貼・托育補助＆以日育嬰留停精算機",
                 "widget": self.widget_childcare_calc(),
-                "tip": "2026 起小孩臨時停課或打預防針，爸媽不用一次請半年育嬰留停了！每人最多有 30 天可以「單日申請」育嬰留停，照領 8 成投保薪資。",
+                "tip": "2027 起產假14週、陪產檢及陪產假合計14日，育兒假每名子女60日可單日申請，育嬰留停至子女未滿9歲；雙親各領滿6個月津貼再各加3個月，就保年資合計滿6個月即可，照領8成投保薪資（最高40,480）。",
                 "kw": "育兒",
                 "chips": [
                     (f"月薪 {fmt_nt(p['preset_salary'])} 勞保級距", p["url"])
@@ -639,7 +656,7 @@ class SiteRenderer:
             },
             "mortgage": {
                 "path": "/tools/mortgage-calculator/",
-                "title": "2026 房貸月付金試算機｜新青安 40 年期・寬限期跳升・提前還款省息精算",
+                "title": "2027 房貸月付金試算機｜青安1.9% 40 年期・寬限期跳升・提前還款省息精算",
                 "desc": "輸入貸款萬數立即試算 20/30/40 年期每月應繳本息、寬限期前後月付差距，以及每月多還幾千元本金能省下多少總利息。",
                 "h1": "🏡 房貸月付金・新青安 vs 一般房貸＆提前還款省息精算機",
                 "widget": self.widget_mortgage_calc(1000),
@@ -703,7 +720,7 @@ class SiteRenderer:
   <h2 class="section-title">📋 月薪 {fmt_nt(page['preset_salary'])} 元：2026 vs 2027 勞健保扣除對照表</h2>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>項目</th><th>2026 現行標準</th><th>2027 元旦新制</th></tr></thead>
+      <thead><tr><th>項目</th><th>2026 標準</th><th>2027 現行標準</th></tr></thead>
       <tbody>
         <tr><td>約定月薪</td><td>NT$ {fmt_nt(r26['monthly_salary'])}</td><td>NT$ {fmt_nt(r27['monthly_salary'])}</td></tr>
         <tr><td>對應勞保投保級距（自付額）</td><td>{fmt_nt(r26['labor_bracket'])}（扣 NT$ {fmt_nt(r26['labor_employee_fee'])}）</td><td>{fmt_nt(r27['labor_bracket'])}（扣 NT$ {fmt_nt(r27['labor_employee_fee'])}）</td></tr>
@@ -713,7 +730,7 @@ class SiteRenderer:
       </tbody>
     </table>
   </div>
-  <h2 class="section-title">👨‍👩‍👧 依附眷屬人數對實領薪資之影響（2026 標準）</h2>
+  <h2 class="section-title">👨‍👩‍👧 依附眷屬人數對實領薪資之影響（2027 標準）</h2>
   <div class="table-wrap">
     <table>
       <thead><tr><th>投保人數狀況</th><th>勞保自付額</th><th>健保自付總額</th><th>每月實領入帳</th></tr></thead>
@@ -830,13 +847,13 @@ class SiteRenderer:
         body = f"""
 <div class="container" style="padding-top:28px;">
   <h1 style="color:var(--primary-dark);margin:0 0 8px;">📢 台灣家庭補助・勞健保・節稅新制情報室</h1>
-  <p style="color:var(--text-muted);margin:0 0 24px;">由阿算的自動化情報腳本每日巡檢勞動部、國土署與財稅公開資訊整理，不錯過任何一筆家庭該領的錢！</p>
+  <p style="color:var(--text-muted);margin:0 0 24px;">由阿算定期整理勞動部、國土署與財稅公開資訊，不錯過任何一筆家庭該領的錢！</p>
   {items_html}
   {self.render_offers('rent')}
 </div>"""
         return self.render_layout(
             title="最新家庭補助與勞健保新制情報整理",
-            description="每日自動整理台灣最新最低工資、勞健保、300億租金補貼與育兒留停新制懶人包。",
+            description="定期整理台灣最新最低工資、勞健保、300億租金補貼與育兒留停新制懶人包。",
             page_path="/updates/",
             body_html=body,
         )

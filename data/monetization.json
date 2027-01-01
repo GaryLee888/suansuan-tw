@@ -6,7 +6,7 @@
     "slot_in_article": "2222222222"
   },
   "compliance": {
-    "affiliate_disclosure": "【透明揭露聲明】本站全數試算工具皆免費開放使用。頁面中部分推薦連結為好友推薦或聯盟行銷推廣連結，若您透過連結申辦，您可獲得銀行提供之專屬用戶開戶禮（如 NT$200～NT$300 現金回饋），阿算亦可能獲得平台推薦獎勵以維持免費工具運作，絕不會增加您的任何申辦成本。",
+    "affiliate_disclosure": "【透明揭露聲明】本站全數試算工具皆免費開放使用。頁面中部分推薦連結為好友推薦或聯盟行銷推廣連結，若您透過連結申辦，您可獲得銀行提供之專屬用戶開戶禮（如 依各銀行活動之開戶禮），阿算亦可能獲得平台推薦獎勵以維持免費工具運作，絕不會增加您的任何申辦成本。",
     "financial_disclaimer": "【法規與金融免責聲明】本站各項勞健保、稅務、政府補助與貸款試算結果僅供家庭財務規劃參考，實際核定資格、補貼金額、活儲利率與活動名額期限，一律以各主管機關及各銀行最新正式公告為準。謹慎理財，信用至上。"
   },
   "guides": {
@@ -14,9 +14,9 @@
       "slug": "digital-banks",
       "path": "/guides/digital-banks/",
       "badge": "讀者專屬｜開戶領現金禮實測榜",
-      "title": "阿算精選｜2026 高利活存數位帳戶 TOP 3（專屬連結開戶領 $300＋$200 現金禮！）",
+      "title": "阿算精選｜2026 高利活存數位帳戶 TOP 3（專屬連結開戶禮整理：Richart $300＋DAWHO首登禮$500（至2027/1/31）！）",
       "subtitle": "把緊急預備金與每月薪水放對地方，不只能賺最高 3.5% 活儲利息，透過下方專屬好友連結開戶再直接把現金用戶禮帶回家！",
-      "intro": "阿算幫大家實測篩選台灣最實用的 3 家數位帳戶！重點提醒：一定要點擊下方「專屬好友連結」先完成綁定再開戶並首次登入 App，才符合領取 $300 / $200 現金禮的活動資格喔（三家都辦可以疊加領，把不同用途的家庭預備金分帳存更划算）！",
+      "intro": "阿算幫大家實測篩選台灣最實用的 3 家數位帳戶！重點提醒：一定要點擊下方「專屬好友連結」先完成綁定再開戶並首次登入 App，才符合領取 $300 / DAWHO首登禮$500 現金禮的活動資格喔（三家都辦可以疊加領，把不同用途的家庭預備金分帳存更划算）！",
       "items": [
         {
           "rank": "TOP 1｜新戶領 $300＋最高 3.5% 高利首選",
@@ -27,11 +27,11 @@
           "url": "https://richart.tw/TSDIB_RichartWeb/RC07/RC070100?sn=DFV7J&utm_source=richart&utm_medium=app&utm_campaign=richart_mgm_20230701"
         },
         {
-          "rank": "TOP 2｜領最高 $200＋每月 20 次跨轉提免費",
+          "rank": "TOP 2｜首登禮最高 $500（至2027/1/31）＋每月 大戶等級跨提＋跨轉合計 20 次免費",
           "name": "永豐銀行 DAWHO 大戶數位帳戶",
-          "highlight": "🎁 好友推薦禮最高回饋 NT$200｜新臺幣活儲 1.5% 高利優惠｜20 次跨行提款/轉帳免手續費",
-          "fit_for": "每月高達 20 次跨轉提免手續費，繳房租、轉帳家用一年省下好幾百元手續費！⚠️ 提醒：點擊專屬連結填寫資料申辦 DAWHO 並完成首次登入即享資格。",
-          "cta_text": "👉 點此申辦領最高 NT$200 推薦禮 →",
+          "highlight": "🎁 首登禮最高 NT$500（至2027/1/31）｜1.5%活儲（限大戶等級、30萬元內）｜大戶等級跨提＋跨轉合計20次免手續費",
+          "fit_for": "大戶等級每月跨提＋跨轉合計 20 次免手續費，繳房租、轉帳家用一年省下好幾百元手續費！⚠️ 提醒：點擊專屬連結填寫資料申辦 DAWHO 並完成首次登入即享資格。",
+          "cta_text": "👉 點此申辦領最高 NT$500（至2027/1/31） 推薦禮 →",
           "url": "https://applydawho.sinopac.com/OpenAccount/OpenAccount?utm_source=dawho&utm_medium=mgmweblink&utm_term=nonpaid&utm_content=2025MGM&utm_campaign=accountjpmgm20250915&openExternalBrowser=1&tko=KSB012G"
         },
         {
@@ -48,9 +48,9 @@
       "slug": "cashback-cards",
       "path": "/guides/cashback-cards/",
       "badge": "家庭帳單回血＆免手續費神隊友",
-      "title": "阿算整理｜2026 水電外食・家庭採買省錢帳戶＆高回饋卡懶人包",
+      "title": "阿算整理｜2026 水電外食・家庭帳單省錢帳戶懶人包",
       "subtitle": "搭配高利數位帳戶自動扣繳＋高回饋簽帳/信用卡，每月固定家庭帳單雙重省錢！",
-      "intro": "想把水電外食回饋拿滿，第一步建議先開好「台新 Richart（領 $300）」或「永豐 DAWHO（領最高 $200）」作為自動扣款母帳戶，再搭配日常消費回饋：",
+      "intro": "想把水電外食回饋拿滿，第一步建議先開好「台新 Richart（領 $300）」或「永豐 DAWHO（首登禮最高 $500（至2027/1/31））」作為自動扣款母帳戶，再搭配日常消費回饋：",
       "items": [
         {
           "rank": "開戶先領 $300＋最高 3.5% 活儲",
@@ -61,11 +61,11 @@
           "url": "https://richart.tw/TSDIB_RichartWeb/RC07/RC070100?sn=DFV7J&utm_source=richart&utm_medium=app&utm_campaign=richart_mgm_20230701"
         },
         {
-          "rank": "開戶最高領 $200＋20 次跨轉免手續費",
+          "rank": "開戶首登禮最高 $500（至2027/1/31）＋20 次跨轉免手續費",
           "name": "永豐 DAWHO 大戶數位帳戶",
-          "highlight": "申辦並首次登入最高享 NT$200 推薦禮＋每月 20 次跨轉提免費",
+          "highlight": "申辦並首次登入最高享 NT$500 首登禮（至2027/1/31）＋每月 大戶等級跨提＋跨轉合計 20 次免費",
           "fit_for": "適合每個月要轉房租給房東、轉保母費或分帳家用，不想再被扣 15 元轉帳手續費的家庭。",
-          "cta_text": "👉 申辦 DAWHO 領最高 NT$200 →",
+          "cta_text": "👉 申辦 DAWHO 領最高 NT$500（至2027/1/31） →",
           "url": "https://applydawho.sinopac.com/OpenAccount/OpenAccount?utm_source=dawho&utm_medium=mgmweblink&utm_term=nonpaid&utm_content=2025MGM&utm_campaign=accountjpmgm20250915&openExternalBrowser=1&tko=KSB012G"
         },
         {
@@ -83,23 +83,23 @@
       "path": "/guides/family-shopping/",
       "badge": "爸媽津貼放大術",
       "title": "阿算省錢清單｜育兒津貼專戶高利存錢＆母嬰省電採買攻略",
-      "subtitle": "每月領到的 5,000～15,000 元育兒/租屋補助先放進 3.5% 高利專戶領 $300 開戶禮，箱購補貨再省 20%！",
-      "intro": "很多爸媽把育兒津貼混在一般薪資戶不小心就花光了！阿算最推薦開一個獨立的數位帳戶專門存津貼與小孩紅包，先賺銀行送的 $300+$200 開戶現金禮：",
+      "subtitle": "每月領到的 5,000～15,000 元育兒/租屋補助先放進 3.5% 高利專戶領 $300 開戶禮，津貼專戶分帳管理！",
+      "intro": "很多爸媽把育兒津貼混在一般薪資戶不小心就花光了！阿算最推薦開一個獨立的數位帳戶專門存津貼與小孩紅包，先賺銀行送的 $300＋DAWHO首登禮$500 開戶現金禮：",
       "items": [
         {
           "rank": "育兒預備金首選｜直接領 $300",
           "name": "台新 Richart 優利子帳戶（30 萬內最高 3.5%）",
-          "highlight": "先完成綁定→開戶→首登 App 現領 NT$300 買尿布基金！",
+          "highlight": "先完成綁定→開戶→首登 App NT$300（開戶＋首登後90個工作天內入帳） 買尿布基金！",
           "fit_for": "把家庭緊急預備金與每月津貼放進優利子帳戶，讓小錢自己長大。",
           "cta_text": "👉 點此綁定開戶領 NT$300 →",
           "url": "https://richart.tw/TSDIB_RichartWeb/RC07/RC070100?sn=DFV7J&utm_source=richart&utm_medium=app&utm_campaign=richart_mgm_20230701"
         },
         {
-          "rank": "繳保母費免手續費神器｜最高領 $200",
-          "name": "永豐 DAWHO 大戶數位帳戶（20次免跨轉費）",
-          "highlight": "每月 20 次跨行轉帳免手續費，轉帳保母費、托嬰費一毛手續費都不用付！",
-          "fit_for": "點擊專屬連結申辦並首登 App 最高再領 NT$200 推薦禮。",
-          "cta_text": "👉 點此申辦領最高 NT$200 →",
+          "rank": "繳保母費免手續費神器｜首登禮最高 $500（至2027/1/31）",
+          "name": "永豐 DAWHO 大戶數位帳戶（大戶等級跨提＋跨轉合計20次免手續費）",
+          "highlight": "每月 大戶等級跨提＋跨轉合計 20 次免手續費，轉帳保母費、托嬰費一毛手續費都不用付！",
+          "fit_for": "點擊專屬連結申辦並首登 App 最高再首登禮 NT$500（至2027/1/31） 推薦禮。",
+          "cta_text": "👉 點此申辦領最高 NT$500（至2027/1/31） →",
           "url": "https://applydawho.sinopac.com/OpenAccount/OpenAccount?utm_source=dawho&utm_medium=mgmweblink&utm_term=nonpaid&utm_content=2025MGM&utm_campaign=accountjpmgm20250915&openExternalBrowser=1&tko=KSB012G"
         },
         {
@@ -116,24 +116,24 @@
       "slug": "loan-rates",
       "path": "/guides/loan-rates/",
       "badge": "房貸減壓＆預備金配置",
-      "title": "阿算減壓指南｜房貸預備金 3.5% 停泊術＆新青安省息攻略",
-      "subtitle": "準備還房貸的週轉金別傻傻放 0.7% 活存！先放最高 3.5% 數位帳戶賺利差再領 最高 $500 開戶禮。",
-      "intro": "在等待交屋或存提前還款本金的期間，把資金停泊在高利數位帳戶不僅隨時可動用，開戶獎勵跟活儲利息還能直接幫你貼補水電管理費：",
+      "title": "阿算減壓指南｜青安1.9%省息攻略＆房貸預備金停泊術",
+      "subtitle": "準備還房貸的週轉金別傻傻放 0.7% 活存！先放最高 3.5% 數位帳戶賺利差開戶禮依各銀行活動。",
+      "intro": "青安利率2026-12-23起前3年補貼後1.9%、第4-6年2.025/2.15/2.275%、第7年起2.4%（機動）；額度一般最高1,000萬、新婚1,200萬、育兒1,500萬，另有未滿50歲、年所得200萬以下、房價上限等門檻，1,000萬30年月付約36,464元（總息以1.9%全程不變估算，補貼退場後更高）。在等待交屋或存提前還款本金的期間，資金停泊數位帳戶可隨時動用：",
       "items": [
         {
           "rank": "30 萬內最高 3.5% 資金停泊池",
           "name": "台新 Richart 數位帳戶（開戶領 NT$300）",
-          "highlight": "先綁定→開戶→首登 App 現領 NT$300＋30 萬內最高 3.5% 活儲利率",
+          "highlight": "先綁定→開戶→首登 App NT$300（開戶＋首登後90個工作天內入帳）＋30 萬內最高 3.5% 活儲利率",
           "fit_for": "適合存放 6 個月房貸緊急預備金，利息比一般活存高出數倍！",
           "cta_text": "👉 立即綁定領 NT$300 用戶禮 →",
           "url": "https://richart.tw/TSDIB_RichartWeb/RC07/RC070100?sn=DFV7J&utm_source=richart&utm_medium=app&utm_campaign=richart_mgm_20230701"
         },
         {
           "rank": "轉帳管理費/房貸免手續費",
-          "name": "永豐 DAWHO 大戶數位帳戶（最高領 NT$200）",
-          "highlight": "1.5% 活儲優惠＋每月 20 次跨行轉帳/提款免手續費",
+          "name": "永豐 DAWHO 大戶數位帳戶（首登禮最高 NT$500（至2027/1/31））",
+          "highlight": "1.5% 活儲（限大戶等級、30萬元內）＋每月 大戶等級跨提＋跨轉合計 20 次免手續費",
           "fit_for": "每月轉帳至不同銀行房貸扣款戶完全免收跨轉手續費！",
-          "cta_text": "👉 點此申辦領最高 NT$200 →",
+          "cta_text": "👉 點此申辦領最高 NT$500（至2027/1/31） →",
           "url": "https://applydawho.sinopac.com/OpenAccount/OpenAccount?utm_source=dawho&utm_medium=mgmweblink&utm_term=nonpaid&utm_content=2025MGM&utm_campaign=accountjpmgm20250915&openExternalBrowser=1&tko=KSB012G"
         },
         {
@@ -152,9 +152,9 @@
       {
         "id": "richart-300-direct",
         "badge": "限時開戶直接領 $300",
-        "title": "台新 Richart 數位帳戶：30 萬內最高 3.5% 活儲＋首登現領 NT$300 用戶禮！",
-        "description": "領到薪水別只放一般活存！點專屬連結「先完成綁定→開戶→首次登入 App」直接把 300 元用戶禮帶走，30 萬內享最高 3.5% 優利＋每月跨轉提各 5 次免費。",
-        "highlight": "🎁 現領 NT$300 現金禮｜全臺 4,000+ 台 ATM 免帶卡提款",
+        "title": "台新 Richart 數位帳戶：30 萬內最高 3.5% 活儲＋首登NT$300（開戶＋首登後90個工作天內入帳） 用戶禮！",
+        "description": "領到薪水別只放一般活存！點專屬連結「先完成綁定→開戶→首次登入 App」300 元用戶禮將於開戶＋首登後90個工作天內入帳，30 萬內享最高 3.5% 優利＋每月跨轉提各 5 次免費。",
+        "highlight": "🎁 NT$300（開戶＋首登後90個工作天內入帳） 現金禮｜全臺 4,000+ 台 ATM 免帶卡提款",
         "cta_text": "👉 立即綁定領 NT$300 開戶禮 →",
         "url": "https://richart.tw/TSDIB_RichartWeb/RC07/RC070100?sn=DFV7J&utm_source=richart&utm_medium=app&utm_campaign=richart_mgm_20230701",
         "is_internal": false,
@@ -162,8 +162,8 @@
       },
       {
         "id": "all-3-banks-compare",
-        "badge": "三家疊加領 最高 $500 攻略",
-        "title": "永豐大戶 DAWHO（最高領 $200＋20次免跨轉）＆王道銀行 O-Bank 完整評比",
+        "badge": "三家數位帳戶開戶禮整理",
+        "title": "永豐大戶 DAWHO（首登禮最高 $500（至2027/1/31）＋大戶等級跨提＋跨轉合計20次免手續費）＆王道銀行 O-Bank 完整評比",
         "description": "把薪資戶、房租帳單戶與緊急預備金分開存，不只每月省下所有跨行轉帳手續費，還能一次拿齊各家銀行新戶推薦現金禮！",
         "highlight": "台新 Richart・永豐 DAWHO・王道銀行 3 大神戶一次看",
         "cta_text": "查看 TOP 3 數位帳戶領錢攻略 →",
@@ -175,11 +175,11 @@
     "rent": [
       {
         "id": "dawho-200-rent-transfer",
-        "badge": "房租轉帳 0 手續費＋領 $200",
-        "title": "永豐 DAWHO 大戶帳戶：每月 20 次跨轉提免費＋開戶最高領 NT$200！",
-        "description": "每個月匯房租給房東都被扣 15 元手續費嗎？用專屬連結申辦永豐 DAWHO 並首登 App，達大戶等級（月均財富 10 萬）每月享 20 次跨行轉帳免手續費＋1.5% 高利活儲；$200 推薦禮需首登領 100 元＋Debit 卡消費 10% 回饋最高 100 元兩任務！",
-        "highlight": "🎁 最高領 NT$200 推薦禮｜一年再省數百元轉帳費",
-        "cta_text": "👉 點此申辦 DAWHO 領最高 $200 →",
+        "badge": "房租轉帳 0 手續費＋首登禮 $500（至2027/1/31）",
+        "title": "永豐 DAWHO 大戶帳戶：每月 大戶等級跨提＋跨轉合計 20 次免費＋開戶首登禮最高 NT$500（至2027/1/31）！",
+        "description": "每個月匯房租給房東都被扣 15 元手續費嗎？用專屬連結申辦永豐 DAWHO 並首登 App，達大戶等級（月均財富 30 萬）每月享 大戶等級跨提＋跨轉合計 20 次免手續費＋1.5% 活儲（限大戶等級、30萬元內）；$500 首登禮（至2027/1/31）需首登領 100 元＋Debit 卡消費 10% 回饋最高 100 元兩任務！",
+        "highlight": "🎁 首登禮最高 NT$500（至2027/1/31） 推薦禮｜一年再省數百元轉帳費",
+        "cta_text": "👉 點此申辦 DAWHO 首登禮最高 $500（至2027/1/31） →",
         "url": "https://applydawho.sinopac.com/OpenAccount/OpenAccount?utm_source=dawho&utm_medium=mgmweblink&utm_term=nonpaid&utm_content=2025MGM&utm_campaign=accountjpmgm20250915&openExternalBrowser=1&tko=KSB012G",
         "is_internal": false,
         "active": true
@@ -200,8 +200,8 @@
       {
         "id": "richart-300-baby-fund",
         "badge": "爸媽必領 $300 尿布金",
-        "title": "台新 Richart 優利帳戶：存育兒津貼享最高 3.5%＋開戶現領 NT$300！",
-        "description": "幫寶寶的育兒津貼與紅包建立專屬高利水庫！記得「先點連結綁定→開戶→首登 Richart App」，直接多領 300 元尿布補貼金。",
+        "title": "台新 Richart 優利帳戶：存育兒津貼享最高 3.5%＋開戶NT$300（開戶＋首登後90個工作天內入帳）！",
+        "description": "幫寶寶的育兒津貼與紅包建立專屬高利水庫！記得「先點連結綁定→開戶→首登 Richart App」，300 元將於開戶＋首登後90個工作天內入帳尿布補貼金。",
         "highlight": "🎁 開戶首登領 NT$300｜30 萬內最高 3.5% 活儲",
         "cta_text": "👉 點此綁定領 NT$300 尿布金 →",
         "url": "https://richart.tw/TSDIB_RichartWeb/RC07/RC070100?sn=DFV7J&utm_source=richart&utm_medium=app&utm_campaign=richart_mgm_20230701",
@@ -211,7 +211,7 @@
       {
         "id": "obank-dawho-childcare",
         "badge": "轉保母費免手續費",
-        "title": "永豐大戶（20次免跨轉＋最高領 $200）＆王道銀行分帳攻略",
+        "title": "永豐大戶（大戶等級跨提＋跨轉合計20次免手續費＋首登禮最高 $500（至2027/1/31））＆王道銀行分帳攻略",
         "description": "每月轉帳保母費、托嬰費免付跨行手續費，家庭採買分帳超清楚！",
         "highlight": "3 家爸媽省錢數位帳戶完整對照",
         "cta_text": "查看爸媽省錢帳戶排行榜 →",
@@ -225,8 +225,8 @@
         "id": "richart-300-mortgage-buffer",
         "badge": "房貸預備金最高 3.5%",
         "title": "台新 Richart 數位帳戶：30 萬內最高 3.5% 停泊生息＋開戶領 NT$300",
-        "description": "準備提前還房貸或繳房屋稅的預備金別放一般低利活存！放進 Richart 優利子帳戶隨時可動用，首登 App 先拿 300 元現金禮。",
-        "highlight": "🎁 現領 NT$300 用戶禮｜高利活儲貼補水電管理費",
+        "description": "準備提前還房貸或繳房屋稅的預備金別放一般低利活存！放進 Richart 優利子帳戶隨時可動用，300 元現金禮於開戶＋首登後90個工作天內入帳。",
+        "highlight": "🎁 NT$300（開戶＋首登後90個工作天內入帳） 用戶禮｜高利活儲貼補水電管理費",
         "cta_text": "👉 點此綁定領 NT$300 開戶禮 →",
         "url": "https://richart.tw/TSDIB_RichartWeb/RC07/RC070100?sn=DFV7J&utm_source=richart&utm_medium=app&utm_campaign=richart_mgm_20230701",
         "is_internal": false,
@@ -235,7 +235,7 @@
       {
         "id": "dawho-obank-mortgage",
         "badge": "跨行扣款免手續費",
-        "title": "永豐 DAWHO（20次免跨轉＋最高領 $200）＆王道銀行優惠總覽",
+        "title": "永豐 DAWHO（大戶等級跨提＋跨轉合計20次免手續費＋首登禮最高 $500（至2027/1/31））＆王道銀行優惠總覽",
         "description": "每月轉帳房貸本息至不同貸款銀行享 20 次免手續費，長期省下可觀雜支！",
         "highlight": "屋主必備數位帳戶 TOP 3 評比",
         "cta_text": "查看 TOP 3 數位帳戶優惠 →",
@@ -248,8 +248,8 @@
   "featured_bio_links": [
     {
       "emoji": "🎁",
-      "title": "【現領 最高 $500 現金禮】台新 Richart($300)・永豐大戶($200)・王道開戶排行",
-      "subtitle": "最高 3.5% 高利活儲＋跨轉免手續費！點專屬連結綁定開戶直接領錢",
+      "title": "【開戶禮整理】台新 Richart($300)・永豐大戶（首登禮$500至2027/1/31）・王道開戶排行",
+      "subtitle": "最高 3.5% 高利活儲＋跨轉免手續費！點專屬連結綁定開戶依各銀行活動領取",
       "url": "/guides/digital-banks/",
       "is_internal": true,
       "badge": "人氣必領 TOP1"
@@ -265,7 +265,7 @@
     {
       "emoji": "🏠",
       "title": "【300億擴大】全台 22 縣市租金補貼＆新婚育兒加碼試算",
-      "subtitle": "新婚 1.5 倍、育兒再疊加！30 秒檢查你能不能領",
+      "subtitle": "新婚 1.5 倍、育兒最高 3 倍（加碼擇高、不疊加）！30 秒檢查你能不能領",
       "url": "/tools/rent-subsidy/",
       "is_internal": true,
       "badge": "新制加碼"
@@ -288,7 +288,7 @@
     },
     {
       "emoji": "🏦",
-      "title": "台新 Richart 專屬快速通道｜綁定開戶首登直接領 NT$300",
+      "title": "台新 Richart 專屬快速通道｜綁定開戶首登NT$300（開戶＋首登後90個工作天內入帳）",
       "subtitle": "30 萬內最高 3.5% 活儲＋每月跨轉跨提各 5 次免手續費",
       "url": "https://richart.tw/TSDIB_RichartWeb/RC07/RC070100?sn=DFV7J&utm_source=richart&utm_medium=app&utm_campaign=richart_mgm_20230701",
       "is_internal": false,
@@ -296,11 +296,11 @@
     },
     {
       "emoji": "💎",
-      "title": "永豐 DAWHO 大戶專屬通道｜開戶首登最高領 NT$200",
-      "subtitle": "每月 20 次跨行轉帳提款免手續費＋1.5% 高利活儲",
+      "title": "永豐 DAWHO 大戶專屬通道｜開戶首登首登禮最高 NT$500（至2027/1/31）",
+      "subtitle": "每月 大戶等級跨提＋跨轉合計 20 次免手續費＋1.5% 活儲（限大戶等級、30萬元內）",
       "url": "https://applydawho.sinopac.com/OpenAccount/OpenAccount?utm_source=dawho&utm_medium=mgmweblink&utm_term=nonpaid&utm_content=2025MGM&utm_campaign=accountjpmgm20250915&openExternalBrowser=1&tko=KSB012G",
       "is_internal": false,
-      "badge": "最高領 $200"
+      "badge": "首登禮最高 $500（至2027/1/31）"
     },
     {
       "emoji": "💳",
