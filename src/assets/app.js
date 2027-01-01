@@ -94,7 +94,7 @@
     const membersEl = document.getElementById("rent-members");
     const incomeEl = document.getElementById("rent-income");
     const statusEl = document.getElementById("rent-status");
-    const actualEl = document.getElementById("rent-actual");
+    const actualEl = document.getElementById("rent-actual"); const sameAddressAreaEl = document.getElementById("rent-same-address-area"); const sameAddressResultEl = document.getElementById("rent-same-address-result"); function updateSameAddress() { if (!sameAddressAreaEl || !sameAddressResultEl) return; const area = parseFloat(sameAddressAreaEl.value) || 0; const cap = Math.floor(area / 6.88); sameAddressResultEl.textContent = "同址上限＝稅籍面積÷6.88，無條件捨去；" + area + "㎡÷6.88＝" + cap + " 戶（例：41.28㎡÷6.88＝6 戶）。"; } if (sameAddressAreaEl) { sameAddressAreaEl.addEventListener("input", updateSameAddress); updateSameAddress(); }
 
     function syncDistricts() {
       if (!districtEl) return;

@@ -348,7 +348,7 @@ class SiteRenderer:
     </div>
     <div class="form-group" style="margin-bottom:0;">
       <label for="rent-actual">契約實際每月房租金額（NT$）</label>
-      <input type="number" id="rent-actual" class="form-control" value="16000" min="2000" max="80000" step="500">
+      <input type="number" id="rent-actual" class="form-control" value="16000" min="2000" max="80000" step="500"></div><div class="form-group" style="margin-bottom:0;"><label for="rent-same-address-area">同一地址稅籍面積（㎡，同址上限小試算）</label><input type="number" id="rent-same-address-area" class="form-control" value="41.28" min="0" step="0.01"><p id="rent-same-address-result" style="font-size:0.83rem;margin:0.4rem 0 0;">同址上限＝稅籍面積÷6.88，無條件捨去；例：41.28㎡÷6.88＝6 戶。</p>
     </div>
   </div>
   <div class="result-panel">
@@ -361,7 +361,7 @@ class SiteRenderer:
     <div class="stat-row"><span>身分加碼倍數</span><span class="stat-val" style="color:var(--amber);" id="res-rent-mult">--</span></div>
     <div class="stat-row"><span>折抵補貼後・實際自付房租</span><span class="stat-val" style="color:var(--primary);" id="res-rent-net">--</span></div>
     <p style="font-size:0.83rem;color:var(--text-muted);margin:14px 0 0;">
-      📌 資格但書：須年滿 18 歲、國內設有戶籍、家庭成員均無自有房屋、未接受其他住宅協助、出租人非家庭成員或直系親屬，且租賃房屋須為合法住宅（具房屋稅籍＋已保存登記或合法證明＋住家用稅率或用途含住／農舍／套房／公寓／宿舍）。115 年度受理至 2026/12/31 17:00；2027 年新制所得門檻調高並新增同一地址核定戶數上限。線上申請免房東同意。
+      📌 資格但書：須年滿 18 歲、國內設有戶籍、家庭成員均無自有房屋、未接受其他住宅協助、出租人非家庭成員或直系親屬，且租賃房屋須為合法住宅（具房屋稅籍＋已保存登記或合法證明＋住家用稅率或用途含住／農舍／套房／公寓／宿舍）。115 年度受理至 2026/12/31 17:00；116 年度受理期間：2027/1/1 09:00 至 2027/12/31 17:00，隨到隨辦，計畫戶數 74 萬戶；2027 年新制所得門檻已更新，並新增同一地址核定戶數上限（稅籍面積÷6.88，無條件捨去；例：41.28㎡÷6.88＝6 戶）。線上申請免房東同意。
     </p>
   </div>
 </div>"""
@@ -602,11 +602,11 @@ class SiteRenderer:
             },
             "rent": {
                 "path": "/tools/rent-subsidy/",
-                "title": "2026 租金補貼試算機｜300 億擴大租屋補助・全台 22 縣市門檻與新婚育兒加碼",
+                "title": "2027 租金補貼試算機｜300 億擴大租屋補助・全台 22 縣市門檻與新婚育兒加碼",
                 "desc": "30 秒試算你能領多少租屋補助！內建全台 22 縣市最新 3.5 倍所得門檻、單身 1.2 倍、新婚最高 1.5 倍與新生兒最高 3 倍加碼（擇高不疊加）。",
-                "h1": "🏠 2026 全台 22 縣市租金補貼＆新婚育兒加碼試算機",
+                "h1": "🏠 2027 全台 22 縣市租金補貼＆新婚育兒加碼試算機",
                 "widget": self.widget_rent_calc("new-taipei"),
-                "tip": "雙薪夫妻跟育兒家庭千萬別自己放棄資格！把家庭總月收除以家庭人數後，所得以最近一年度綜所稅總額除以家庭人數除以 12 計算，低於門檻只是第一關，還須符合無自有房屋、合法住宅等條件；申請不用房東同意。115 年度受理至 2026/12/31 17:00。",
+                "tip": "雙薪夫妻跟育兒家庭千萬別自己放棄資格！把家庭總月收除以家庭人數後，所得以最近一年度綜所稅總額除以家庭人數除以 12 計算，低於門檻只是第一關，還須符合無自有房屋、合法住宅等條件；申請不用房東同意。116 年度受理期間：2027/1/1 09:00 至 2027/12/31 17:00，隨到隨辦，計畫戶數 74 萬戶。",
                 "kw": "補助",
                 "chips": [
                     (f"{p['county']['name']}租金補貼", p["url"])

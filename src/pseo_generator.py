@@ -183,7 +183,7 @@ def build_rent_pseo_pages(rules: dict[str, Any] | None = None) -> list[dict[str,
 
         faqs = [
             {
-                "q": f"2026 年申請{cname}租金補貼，家庭收入不能超過多少？",
+                "q": f"2027 年申請{cname}租金補貼，家庭收入不能超過多少？",
                 "a": (
                     f"{cname}一般戶申請標準為每人每月平均所得低於 NT${fmt_nt(limit_3x)} 元（最低生活費 3 倍）；"
                     f"若為新婚 2 年內或育有未成年子女（含胎兒）之婚育家庭，放寬至每人每月平均低於 NT${fmt_nt(limit_35x)} 元（3.5 倍）！"
@@ -212,7 +212,7 @@ def build_rent_pseo_pages(rules: dict[str, Any] | None = None) -> list[dict[str,
                 "cluster": "rent",
                 "slug": slug,
                 "url": f"/rent-subsidy/{slug}/",
-                "title": f"2026 {cname}租金補貼金額與資格試算｜單身・新婚 1.5 倍・育兒加碼對照表",
+                "title": f"2027 {cname}租金補貼金額與資格試算｜單身・新婚 1.5 倍・育兒加碼對照表",
                 "meta_description": (
                     f"{cname}租屋族必看！一般戶月均低於 ${fmt_nt(limit_3x)}、婚育家庭放寬至 ${fmt_nt(limit_35x)} 即可申請，"
                     f"單身月領 {fmt_nt(single_res['monthly_subsidy'])} 元（核心區）、新生兒家庭月領 {fmt_nt(newlywed_child['monthly_subsidy'])} 元，30 秒線上試算。"
